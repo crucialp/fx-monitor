@@ -47,9 +47,16 @@ async function wise(src) {
 const GAP = 1;    // 분: 1분이라도 비면 메운다(1분 예비 기록이 매분 있음). 2026-11-23 Yahoo 가 5분 간격·09:16 멈춤으로 와서 10분 기준으론 빈칸이 남았음
 const HR_GAP = 10; // 예비 기록이 없을 때 1시간 간격 Wise 로는 10분 넘는 빈칸만 메운다
 // 주말 휴장(한국 시간 토 07:00 ~ 월 06:00)에는 Wise 도 주말 고정 환율이라 메우지 않는다
+// 국제 외환시장은 뉴욕 금요일 17:00 에 닫고 일요일 17:00 에 연다 → 한국 시간 토 07:00~월 07:00(겨울), 토 06:00~월 06:00(서머타임).
+// 예전엔 월 06:00 으로 고정해 겨울 월요일 06~07시에 주말 고정값이 그려지고 07:00 에 계단처럼 뛰었다(2026-11-30).
+function nyOffset(utcMs) {
+  const y = new Date(utcMs).getUTCFullYear();
+  const nth = (m, n) => { const d = new Date(Date.UTC(y, m, 1)); return (7 - d.getUTCDay()) % 7 + 1 + 7 * (n - 1); };
+  return utcMs >= Date.UTC(y, 2, nth(2, 2), 7) && utcMs < Date.UTC(y, 10, nth(10, 1), 6) ? -4 : -5;
+}
 function closed(min) {
-  const d = new Date((min + 540) * 60000), wd = d.getUTCDay(), h = d.getUTCHours();
-  return (wd === 6 && h >= 7) || wd === 0 || (wd === 1 && h < 6);
+  const ms = min * 60000, d = new Date(ms + nyOffset(ms) * 3600e3), wd = d.getUTCDay(), h = d.getUTCHours();
+  return wd === 6 || (wd === 5 && h >= 17) || (wd === 0 && h < 17);
 }
 // 빈 구간마다 1분 예비 기록(bk, backup-worker)을 먼저 쓰고, 없으면 Wise 1시간 간격(hr)을 쓴다.
 // Wise 와 Yahoo 는 값이 조금씩 달라(보통 1원 안팎) 그대로 붙이면 이음매가 튀므로, 빈 구간 앞뒤의 Yahoo 값에 맞춰
@@ -153,7 +160,7 @@ async function build(code, env) {
     source: `Yahoo Finance ${C.sym} (국제 시세)`,
     updated: kstNow().iso,
     m1: { t: m1.map((p) => p[0]), c: m1.map((p) => p[1]), w: P.w },
-    fill: { source: "Wise 시장 중간 환율(1시간 간격)", t: w.map((p) => p[0]), c: w.map((p) => r2(p[1])) },
+    fill: { source: "Wise 시장 중간 환율(1시간 간격)", t: w.filter((p) => !closed(p[0])).map((p) => p[0]), c: w.filter((p) => !closed(p[0])).map((p) => r2(p[1])) },
     backup: { source: "Wise 시장 중간 환율(1분 자체 기록)", n: bk.length, last: bk.length ? bk[bk.length - 1][0] : null },
     m10: {
       t: keys, w: keys.filter((k) => wk.has(k)),
@@ -166,6 +173,6 @@ async function build(code, env) {
 export const onRequestGet = (ctx) => {
   const c = new URL(ctx.request.url).searchParams.get("c") || "usd";
   if (!CUR[c]) return new Response("Not Found", { status: 404 });
-  return cached(ctx, c === "usd" ? "intraday-v8" : `intraday-v8-${c}`, 60, () => build(c, ctx.env), 600);
+  return cached(ctx, c === "usd" ? "intraday-v9" : `intraday-v9-${c}`, 60, () => build(c, ctx.env), 600);
 };
 export const onRequestOptions = options;
