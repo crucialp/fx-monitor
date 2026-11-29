@@ -183,8 +183,11 @@ function cross(c) {
 }
 
 // 최근 8시간 외신 → 브리핑 요인(최대 n개, 종류마다 하나, 무게×신선도 큰 순). kind = "fx" | "kr" | "jpy" | "eur"
-export function wireFactors(items, kind, now, n = 3) {
-  const cut = now - 8 * 3600e3, best = new Map(), seen = new Set();
+// strong: 강한 소식만(사용자 요청 2026-11-29: "외신은 강력 찌라시가 아니면 꼭 포함 안 해도 됨, 조건부로").
+//   ① 서로 다른 매체 2곳 이상이 같은 종류 소식을 냈거나 ② 무게 0.9 이상 종류(한은·당국·원화·연준·지표 등)가 3시간 안에 나왔을 때만.
+//   소식통 인용(미확인)은 ①일 때만 넣는다.
+export function wireFactors(items, kind, now, n = 3, strong = false) {
+  const cut = now - 8 * 3600e3, best = new Map(), seen = new Set(), srcs = new Map();
   for (const it of items || []) {
     if (!it || it.m < cut || it.m > now + 600e3) continue;
     const key = it.t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -194,12 +197,17 @@ export function wireFactors(items, kind, now, n = 3) {
     if (c) { const x = cross(c); c.jpy = Math.sign(c.fx - x.uj); c.eur = Math.sign(c.fx + x.ue); }
     if (!c || !c[kind] || (SKIP[kind] && SKIP[kind].has(c.cat))) continue;
     const age = Math.max(0, now - it.m) / 3600e3, fresh = age <= 1 ? 1 : Math.max(0.4, 1 - (age - 1) * (0.6 / 7));
-    const score = c.w * fresh, old = best.get(c.cat);
-    if (!old || score > old.score) best.set(c.cat, { ...c, score, it });
+    if (!srcs.has(c.cat)) srcs.set(c.cat, new Set());
+    srcs.get(c.cat).add(it.s);
+    const score = c.w * fresh, old = best.get(c.cat), rum = RUMOR.test(it.t);
+    // 대표 제목: 확인된 보도(소식통 인용 아님)를 먼저, 같으면 점수 큰 것
+    if (!old || (old.rum && !rum) || (old.rum === rum && score > old.score)) best.set(c.cat, { ...c, score, age, rum, it });
   }
-  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, n).map((x) => {
+  let list = [...best.values()].map((x) => ({ ...x, ns: srcs.get(x.cat).size }));
+  if (strong) list = list.filter((x) => x.ns >= 2 || (!RUMOR.test(x.it.t) && x.w >= 0.9 && x.age <= 3));
+  return list.sort((a, b) => b.score - a.score).slice(0, n).map((x) => {
     const t = x.it.t.length > 110 ? x.it.t.slice(0, 107).replace(/\s+\S*$/, "") + "…" : x.it.t;
-    return { e: x[kind], ko: x.ko + (RUMOR.test(x.it.t) ? " · 소식통 인용, 미확인" : ""), t, u: x.it.u, s: x.it.s, m: x.it.m };
+    return { e: x[kind], ko: x.ko + (RUMOR.test(x.it.t) ? " · 소식통 인용, 미확인" : "") + (x.ns >= 2 ? ` · 외신 ${x.ns}곳 보도` : ""), t, u: x.it.u, s: x.it.s, m: x.it.m };
   });
 }
 

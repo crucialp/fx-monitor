@@ -524,7 +524,7 @@ td.corr{font-family:var(--font-num)}
     <div class="brief-fh" id="briefFH" hidden></div>
     <ol class="brief-f" id="briefF"></ol>
     <div class="brief-links" id="briefLinks"></div>
-    <p class="brief-note">시세를 정해 둔 규칙으로 문장에 옮긴 자동 요약입니다(사람·AI가 쓴 글 아님). 원인은 같은 시간에 함께 움직인 지표로 추정한 것이라 확정된 원인이 아닙니다 · (외신)은 해외 매체 속보 제목(최근 8시간)을 낱말 규칙으로 분류한 것이라 오보·미확인 보도가 섞일 수 있습니다 · 투자 권유가 아닙니다 · <span id="briefSrc"></span></p>
+    <p class="brief-note">시세를 정해 둔 규칙으로 문장에 옮긴 자동 요약입니다(사람·AI가 쓴 글 아님). 원인은 같은 시간에 함께 움직인 지표로 추정한 것이라 확정된 원인이 아닙니다 · (기사)는 연합뉴스 제목을 낱말 규칙으로 분류한 것으로 '관측성 보도'는 아직 확인되지 않은 전망·관측입니다 · (외신)은 해외 매체 속보 제목(최근 8시간) 중 매체 2곳 이상이 같은 소식을 냈거나 비중 큰 소식이 3시간 안에 나온 것만 넣으며, 오보·미확인 보도가 섞일 수 있습니다 · 투자 권유가 아닙니다 · <span id="briefSrc"></span></p>
   </div>
   <section id="rt">
     <div class="rt-bar">
@@ -2873,7 +2873,8 @@ td.corr{font-family:var(--font-num)}
   </div>
 </div>
 <script>
-/* 새 기능 알림: 맨 위(가장 최근) 항목을 접속할 때마다 보여 준다(업데이트 날부터 14일 동안).
+/* 새 기능 알림: 맨 위(가장 최근) 항목을 접속할 때마다 보여 준다(업데이트 당일만, 한국 날짜 기준. 2026-11-29 사용자 요청으로 14일 → 하루).
+   지난 내역은 화면 아래 '업데이트 내역 보기' 버튼으로 언제든 볼 수 있다.
    그냥 닫으면 다음 접속 때 또 뜨고, '오늘은 그만 보기'를 체크하고 닫으면 그날(한국 날짜)만 안 뜬다.
    새 업데이트를 알리려면 WN 맨 앞에 항목을 하나 더하면 된다. */
 (function(){
@@ -2905,7 +2906,7 @@ td.corr{font-family:var(--font-num)}
     {id:"2026-11-16",date:"2026.11.16",title:"오늘의 브리핑",
      items:["1페이지 맨 위에 '오늘의 브리핑' — 지금 환율 흐름과 함께 움직인 상승·하락 요인을 문장으로(1분마다 갱신)"]}
   ];
-  var KEY="fx-wn-hide", DAYS=14, cur=WN[0], box=document.getElementById("wn"), last=null;
+  var KEY="fx-wn-hide", DAYS=1, cur=WN[0], box=document.getElementById("wn"), last=null;
   function today(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
   if(!box)return;
   function fill(){

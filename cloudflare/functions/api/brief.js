@@ -6,10 +6,14 @@
 //        달러인덱스(DX-Y.NYB)·달러/엔(JPY=X) = Yahoo, 전일 종가 대비 / 기사 = 이 사이트 /api/news(외환)
 //  금리: 국고채 3·10년, 미국채 2·10년 = 네이버 증권 시장지표(실시간), 전 거래일 대비
 //        다음 금통위·FOMC 날짜 = 금리 모니터 data/forecast.json / 기사 = 금리 모니터 뉴스(국고채·시장)
-//  외신: 해외 매체 RSS 제목(최근 8시간)을 규칙으로 분류해 요인 목록 끝에 "(외신)"을 붙여 최대 3개(lib/wire.js). 시장 요인은 그 앞에 최대 5개
+//  국내 기사: 연합뉴스 제목을 한국어 낱말 규칙으로 분류해 "(기사)"를 붙여 최대 3개(lib/krnews.js). 네고·외국인 매매·역송금·당국 개입 같은
+//        시세에 안 보이는 수급과 '관측성' 약한 소식까지 넣는다(관측성은 표시·점수 낮춤). 2026-11-29 사용자 요청
+//  외신: 해외 매체 RSS 제목(최근 8시간)을 규칙으로 분류해 "(외신)"을 붙여 최대 2개(lib/wire.js). 강한 소식(매체 2곳 이상, 또는
+//        한은·당국·연준·지표처럼 무게 큰 소식이 3시간 안)일 때만 넣는다. 시장 요인은 그 앞에 최대 5개
 // 비상업 본 사이트에서만 쓴다(Yahoo·네이버 자료). ver2 에는 이 함수가 없다.
 import { cached, kstNow, options } from "../../lib/common.js";
 import { wireItems, wireFactors, WIRE_SRC } from "../../lib/wire.js";
+import { krFactors } from "../../lib/krnews.js";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36";
 
@@ -34,7 +38,7 @@ async function kospiFlow(now) {
   const d = a.dealTrendInfo || {}, k = new Date(now + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
   const num = (x) => parseFloat(String(x || "").replace(/[,+]/g, ""));
   const close = num(b.closePrice), chg = num(b.compareToPreviousClosePrice);
-  return { today: d.bizdate === k, foreign: num(d.foreignValue), pct: Number.isFinite(close) && Number.isFinite(chg) && close - chg ? (chg / (close - chg)) * 100 : null };
+  return { today: d.bizdate === k, bizdate: d.bizdate, foreign: num(d.foreignValue), pct: Number.isFinite(close) && Number.isFinite(chg) && close - chg ? (chg / (close - chg)) * 100 : null };
 }
 
 // 한국 시간 글자
@@ -61,25 +65,22 @@ function josa(text, a, b) {
   return (ch.charCodeAt(0) - 0xac00) % 28 ? a : b;
 }
 const comma = (v) => Math.round(v).toLocaleString("en-US");
-// 요인 목록 ds({e: 대상을 올리는 쪽 +1/내리는 쪽 −1, s: 평소 대비 크기, text, short}) → 큰 순서 번호 목록(최대 6개)
-function factorList(ds, wf) {
+// 요인 목록 ds({e: 대상을 올리는 쪽 +1/내리는 쪽 −1, s: 평소 대비 크기, text, short}) → 큰 순서 번호 목록
+// 시장 지표(최대 5, 기사·외신이 없으면 6) → 국내 기사(nf, 최대 3) → 외신(wf, 강한 것만 최대 2) 순서
+function factorList(ds, nf, wf) {
   const w = (wf || []).map((x) => ({ text: `(외신) ${x.ko}`, q: x.t, u: x.u, src: `${x.s} ${hm(x.m)}`, side: x.e > 0 ? "up" : "down" }));
-  return ds.filter((d) => d.e && d.s >= 0.05).sort((a, b) => b.s - a.s).slice(0, w.length ? 5 : 6).map((d) => ({ text: d.text, side: d.e > 0 ? "up" : "down" })).concat(w);
+  const n = (nf || []).filter((x) => x.e).map((x) => ({ text: x.text, q: x.q, u: x.u, src: x.src, side: x.e > 0 ? "up" : "down" }));
+  return ds.filter((d) => d.e && d.s >= 0.05).sort((a, b) => b.s - a.s).slice(0, n.length || w.length ? 5 : 6).map((d) => ({ text: d.text, side: d.e > 0 ? "up" : "down" })).concat(n, w);
+}
+// 달력: 그 거래일이 월말(마지막 5일)이면 수출업체 네고가 몰리는 때라 약한 하락 요인(기사로 네고가 확인되면 그쪽만 쓴다)
+function monthEnd(ms) {
+  const p = kp(ms), last = new Date(Date.UTC(p.y, p.mo, 0)).getUTCDate();
+  return p.d > last - 5 ? { e: -1, s: 0.3, text: `월말(${p.mo}/${p.d}) 수출업체 달러 매도(네고) 시기 — 달력 기준 추정` } : null;
 }
 // 제목 앞머리: 대상과 같은 쪽으로 평소보다 크게(점수 1 이상) 움직인 요인 1~2개 → "A·B에 "
 function titleCause(ds, D) {
   const pro = ds.filter((d) => d.e === D && d.s >= 1).sort((a, b) => b.s - a.s).slice(0, 2);
   return pro.length ? pro.map((d) => d.short).join("·") + "에 " : "";
-}
-// 연합뉴스 제목 속 원인: "원/달러 환율, 美 물가 둔화에 하락 출발" → "美 물가 둔화"
-function newsCause(title) {
-  const t = String(title || "").replace(/^\[[^\]]*\]\s*/, "");
-  const m = t.match(/,\s*([^,]{2,30}?)(?:에도|에|속|여파로?|영향으로?)\s+(?:.{0,16}?)(상승|하락|급등|급락|반등|반락|약세|강세|올라|내려|올랐|내렸|오름|내림|출발|마감|후퇴)/);
-  if (!m) return null;
-  const c = m[1].trim().replace(/\s*(영향|여파)$/, "");
-  if (/원|^\d/.test(c)) return null;
-  const w = m[2], dir = /상승|급등|반등|올라|올랐|오름/.test(w) ? 1 : /하락|급락|반락|내려|내렸|내림|후퇴/.test(w) ? -1 : 0;
-  return { c, dir };
 }
 // 지표 발표 놀람: 물가·고용·성장이 예상보다 높거나 실업 지표가 낮으면 '매파'(달러·금리를 올리는 쪽) +1
 const HAWK_UP = { cpi: 1, ppi: 1, pce: 1, nfp: 1, gdp: 1, rate: 1, claims: -1, unemp: -1 };
@@ -174,10 +175,13 @@ function fxBrief(usd, jpy, eur, dxy, yen, cny, oil, u10, kospi, evs, news, wire,
     ds.push({ e: Math.sign(av), s: Math.abs(av) / 0.25, short: av > 0 ? "엔·위안 약세" : "엔·위안 강세",
       text: `아시아 통화 ${av > 0 ? "동반 약세" : "동반 강세"}(${[yp != null ? `달러/엔 ${sg(yp, 2, "%")}` : "", cp != null ? `달러/위안 ${sg(cp, 2, "%")}` : ""].filter(Boolean).join(", ")})` });
   }
-  if (kospi && kospi.today && Number.isFinite(kospi.foreign)) {
+  // 외국인 매매: 오늘 장 자료, 또는 주말·밤처럼 지난 거래일을 설명할 때는 그날 자료(예전엔 주말에 빠져 근거가 비었음)
+  const sess = (() => { const p = kp(U.sd * 60000); return `${p.y}${pad(p.mo)}${pad(p.d)}`; })();
+  const kOk = kospi && Number.isFinite(kospi.foreign) && (kospi.today || (U.stale && kospi.bizdate === sess));
+  if (kOk) {
     const fn = kospi.foreign;
     ds.push({ e: fn < 0 ? 1 : -1, s: Math.abs(fn) / 2500, short: fn < 0 ? "외국인 주식 순매도" : "외국인 주식 순매수",
-      text: `외국인 코스피 ${fn < 0 ? "순매도" : "순매수"}(${fn < 0 ? "−" : "+"}${comma(Math.abs(fn))}억 원${kospi.pct != null ? `, 지수 ${sg(kospi.pct, 2, "%")}` : ""})` });
+      text: `외국인 코스피 ${fn < 0 ? "순매도" : "순매수"}(${fn < 0 ? "−" : "+"}${comma(Math.abs(fn))}억 원${kospi.pct != null ? `, 지수 ${sg(kospi.pct, 2, "%")}` : ""}${kospi.today ? "" : ` · ${md(U.sd * 60000)} 장`})` });
   }
   if (u10) ds.push({ e: Math.sign(u10.chg), s: Math.abs(u10.chg) / 4, short: u10.chg > 0 ? "미국 금리 상승" : "미국 금리 하락", text: `미국채 10년 금리 ${u10.chg > 0 ? "상승" : "하락"}(${sg(u10.chg, 1, "bp")})` });
   const op = pct(oil);
@@ -198,17 +202,18 @@ function fxBrief(usd, jpy, eur, dxy, yen, cny, oil, u10, kospi, evs, news, wire,
   const links = [];
   const cut = now - 8 * 3600e3;
   const n1 = news && news.items ? news.items.filter((x) => x.lv === "외환" && x.m * 60000 >= cut).sort((a, b) => b.m - a.m)[0] : null;
-  if (n1) {
-    links.push({ t: n1.t, u: n1.u, s: n1.s, at: hm(n1.m * 60000) });
-    const nc = newsCause(n1.t);
-    if (nc && nc.dir) ds.push({ e: nc.dir, s: 0.9, text: `기사가 든 원인: ${nc.c}(${n1.s} ${hm(n1.m * 60000)})` });
-  }
+  if (n1) links.push({ t: n1.t, u: n1.u, s: n1.s, at: hm(n1.m * 60000) });
+  // 국내 기사 요인: 장중이면 최근 12시간, 지난 거래일을 설명할 때는 그날 06:00 부터 지금까지
+  const kn = news && news.items ? news.items.map((x) => ({ t: x.t, u: x.u, s: x.s, ms: x.m * 60000 })) : [];
+  let nf = krFactors(kn, "fx", U.stale ? U.sd * 60000 : now - 12 * 3600e3, now);
+  if (kOk) nf = nf.filter((x) => x.cat !== "fbuy" && x.cat !== "fsell");   // 외국인 매매는 실제 숫자(시장 요인)가 있으면 그것만
+  if (!nf.some((x) => x.cat === "nego")) { const me = monthEnd(U.sd * 60000); if (me) ds.push(me); }
   return {
     title: (U.stale ? "지난 거래일 " : "") + pre + f,
     lines, links, asof: `${md(U.at)} ${hm(U.at)}`,
     factorHead: U.stale ? "달러/원 움직임 요인 (추정 · 전일 대비 시세 · 큰 순서)" : "달러/원 움직임 요인 (추정 · 큰 순서)",
-    factors: factorList(ds, dropWire(wireFactors(wire, "fx", now), decisions(evs, now, { KR: { 인상: 1, 인하: 1, 동결: 1 }, US: { 인상: 1, 인하: 1, 동결: 1 } }, 72))),
-    src: "Yahoo Finance(환율·달러인덱스·유가) · 네이버 증권(외국인 매매·미국채) · 경제 캘린더(Nasdaq·ForexFactory·회의 일정표) · " + WIRE_SRC,
+    factors: factorList(ds, nf, dropWire(wireFactors(wire, "fx", now, 2, true), decisions(evs, now, { KR: { 인상: 1, 인하: 1, 동결: 1 }, US: { 인상: 1, 인하: 1, 동결: 1 } }, 72))),
+    src: "Yahoo Finance(환율·달러인덱스·유가) · 네이버 증권(외국인 매매·미국채) · 경제 캘린더(Nasdaq·ForexFactory·회의 일정표) · 연합뉴스 제목(기사) · " + WIRE_SRC,
   };
 }
 
@@ -247,7 +252,7 @@ function crossBrief(c, usd, X, yen, eu, kospi, wire, now) {
     title: (T.stale ? "지난 거래일 " : "") + pre + f,
     lines, links: [], asof: `${md(T.at)} ${hm(T.at)}`,
     factorHead: `${sh} 움직임 요인 (추정 · 큰 순서)`,
-    factors: factorList(ds, wireFactors(wire, c, now)),
+    factors: factorList(ds, [], wireFactors(wire, c, now, 2, true)),
     src: "Yahoo Finance(환율) · 네이버 증권(외국인 매매) · " + WIRE_SRC,
   };
 }
@@ -307,17 +312,17 @@ function rateBrief(k3, k10, u2, u10, fc, meta, rnews, usd, oil, evs, wire, now) 
   const links = [];
   const cut = now - 8 * 3600e3, items = rnews && (rnews.items || rnews);
   const n1 = Array.isArray(items) ? items.filter((x) => (x.g || []).includes("국고채·시장") && Date.parse(x.p) >= cut).sort((a, c) => Date.parse(c.p) - Date.parse(a.p))[0] : null;
-  if (n1) {
-    links.push({ t: n1.t, u: n1.u, s: n1.s, at: hm(Date.parse(n1.p)) });
-    const nc = newsCause(n1.t);
-    if (nc && nc.dir) ds.push({ e: nc.dir, s: 0.9, text: `기사가 든 원인: ${nc.c}(${n1.s} ${hm(Date.parse(n1.p))})` });
-  }
+  if (n1) links.push({ t: n1.t, u: n1.u, s: n1.s, at: hm(Date.parse(n1.p)) });
+  // 국내 기사 요인: 장중이면 최근 12시간, 지난 거래일을 설명할 때는 그날 0시(한국 시간)부터 지금까지
+  const kn = Array.isArray(items) ? items.map((x) => ({ t: x.t, u: x.u, s: x.s, ms: Date.parse(x.p) })) : [];
+  const from = today ? now - 12 * 3600e3 : Math.floor((k3.at + 9 * 3600e3) / 864e5) * 864e5 - 9 * 3600e3;
+  const kf = krFactors(kn, "kr", from, now);
   return {
     title: (today ? "" : "지난 거래일 ") + pre + b + us,
     lines, links, asof: `${md(k3.at)} ${hm(k3.at)}`,
     factorHead: today ? "국고채 금리 움직임 요인 (추정 · 큰 순서)" : "오늘 국고채 금리에 영향을 줄 요인 (추정 · 큰 순서)",
-    factors: factorList(ds, dropWire(wireFactors(wire, "kr", now), decisions(evs, now, { KR: { 인상: 1, 인하: 1, 동결: 1 }, US: { 인상: 1, 인하: 1, 동결: 1 } }, 72))),
-    src: "네이버 증권(국고채·미국채) · Yahoo Finance(유가·달러/원) · 경제 캘린더(Nasdaq·ForexFactory·회의 일정표) · 금리 전망 탭(금통위 기대) · " + WIRE_SRC,
+    factors: factorList(ds, kf, dropWire(wireFactors(wire, "kr", now, 2, true), decisions(evs, now, { KR: { 인상: 1, 인하: 1, 동결: 1 }, US: { 인상: 1, 인하: 1, 동결: 1 } }, 72))),
+    src: "네이버 증권(국고채·미국채) · Yahoo Finance(유가·달러/원) · 경제 캘린더(Nasdaq·ForexFactory·회의 일정표) · 금리 전망 탭(금통위 기대) · 연합뉴스 제목(기사) · " + WIRE_SRC,
   };
 }
 
@@ -355,6 +360,6 @@ async function build(origin, k, c) {
 export const onRequestGet = (ctx) => {
   const u = new URL(ctx.request.url), origin = u.origin, k = u.searchParams.get("k") || "fx", c = u.searchParams.get("c") || "usd";
   if ((k !== "fx" && k !== "rate") || !["usd", "jpy", "eur"].includes(c)) return new Response("Not Found", { status: 404 });
-  return cached(ctx, `brief-v14-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
+  return cached(ctx, `brief-v15-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
 };
 export const onRequestOptions = options;
