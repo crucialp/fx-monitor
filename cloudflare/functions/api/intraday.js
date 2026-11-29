@@ -54,6 +54,8 @@ function nyOffset(utcMs) {
   const nth = (m, n) => { const d = new Date(Date.UTC(y, m, 1)); return (7 - d.getUTCDay()) % 7 + 1 + 7 * (n - 1); };
   return utcMs >= Date.UTC(y, 2, nth(2, 2), 7) && utcMs < Date.UTC(y, 10, nth(10, 1), 6) ? -4 : -5;
 }
+// 장이 열린 직후 몇 분은 Wise 가 아직 주말 값을 준다(2026-11-30 07:00~07:01 = 금요일 값) → 예비 값은 개장 3분 뒤부터
+const live = (m) => !closed(m) && !closed(m - 3);
 function closed(min) {
   const ms = min * 60000, d = new Date(ms + nyOffset(ms) * 3600e3), wd = d.getUTCDay(), h = d.getUTCHours();
   return wd === 6 || (wd === 5 && h >= 17) || (wd === 0 && h < 17);
@@ -68,12 +70,12 @@ function near(src, t) {   // t 에서 20분 안의 가장 가까운 값
 }
 function patch(m1, bk, hr) {
   if (!m1.length) {   // Yahoo 가 통째로 비면 예비 기록만으로
-    const only = bk.filter((p) => !closed(p[0]));
+    const only = bk.filter((p) => live(p[0]));
     return { m1: only, w: only.length ? [[0, only.length - 1]] : [] };
   }
   const out = [], runs = [];
   const put = (a, va, b, vb, from = a) => {   // from < 시각 < b 를 메운다(맞춤 기준은 a·b 의 Yahoo 값)
-    const inGap = (p) => p[0] > from && p[0] < b && !closed(p[0]);
+    const inGap = (p) => p[0] > from && p[0] < b && live(p[0]);
     let src = bk.filter(inGap), all = bk;
     if (!src.length && b - from > HR_GAP) { src = hr.filter(inGap); all = hr; }
     if (!src.length) return;
@@ -130,6 +132,7 @@ async function build(code, env) {
   } else if (yk.length) {
     m1 = patch(m1, yk.map((p) => [p[0], r2(p[1])]), []).m1;   // 달러/원: 차트 빈칸을 현재가 기록으로
   }
+  m1 = m1.filter((p) => !closed(p[0]));   // 휴장 중 찍힌 점(금요일 마감 직후 등)은 빼고
   if (m1.length) { const cut = m1[m1.length - 1][0] - 72 * 60; m1 = m1.filter((p) => p[0] >= cut); }
   const P = patch(m1, bk.map((p) => [p[0], r2(p[1])]), w.map((p) => [p[0], r2(p[1])]));
   m1 = P.m1;
@@ -173,6 +176,6 @@ async function build(code, env) {
 export const onRequestGet = (ctx) => {
   const c = new URL(ctx.request.url).searchParams.get("c") || "usd";
   if (!CUR[c]) return new Response("Not Found", { status: 404 });
-  return cached(ctx, c === "usd" ? "intraday-v9" : `intraday-v9-${c}`, 60, () => build(c, ctx.env), 600);
+  return cached(ctx, c === "usd" ? "intraday-v11" : `intraday-v11-${c}`, 60, () => build(c, ctx.env), 600);
 };
 export const onRequestOptions = options;
