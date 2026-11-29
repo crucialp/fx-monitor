@@ -116,7 +116,8 @@ async function build(code, env) {
     for (const [k, v] of yk) if (!K.has(k)) K.set(k, v);   // 차트에 없는 분은 현재가 기록으로
     for (const [k, v] of yx) if (!Z.has(k)) Z.set(k, v);
     const X = [];
-    for (const [k, u] of K) { const z = Z.get(k); if (z) X.push([k, Math.round(XS[1](u, z) * 100) / 100]); }
+    const zAt = (k) => Z.get(k) ?? Z.get(k - 1) ?? Z.get(k + 1) ?? Z.get(k - 2) ?? Z.get(k + 2);   // 현재가 기록은 심볼마다 시각이 1~2분 어긋남
+    for (const [k, u] of K) { const z = zAt(k); if (z) X.push([k, Math.round(XS[1](u, z) * 100) / 100]); }
     X.sort((p, q) => p[0] - q[0]);
     if (X.length) m1 = patch(m1, X, []).m1;
   } else if (yk.length) {
