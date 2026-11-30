@@ -256,10 +256,12 @@ export function inqPage() {
     fetch("/api/contact/admin",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({id:id,action:action})})
       .then(function(r){if(r.status===401){location.href="/admin";throw 0}return r.json()}).then(function(j){if(j.error){alert(j.error);return}load(true)}).catch(function(){});
   }
+  var LANGN={en:"영어 화면",ja:"일본어 화면","zh-Hans":"중국어(간체) 화면","zh-Hant":"중국어(번체) 화면"};
   function card(x){
     var q=el("article","q"+(x.status===0?" new":x.status===2?" done":""));
     var m=el("div","meta",null,q);
     el("span","st",STN[x.status]||"",m); el("span",null,"#"+x.id,m); el("span",null,k(x.created),m); el("span",null,SITE[x.site]||x.site,m); el("span",null,x.kind,m);
+    if((x.lang&&x.lang!=="ko")||(x.cc&&x.cc!=="KR"))el("span","lang",(LANGN[x.lang]||"한국어 화면")+(x.cc?" · "+x.cc:""),m);   // 외국어 화면에서 온 문의: 답장 언어 참고
     el("h3",null,x.title,q);
     el("div","body",x.body,q);
     var w=el("div","who",null,q);

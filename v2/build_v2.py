@@ -510,11 +510,11 @@ def build_contact():
     s = (ROOT / "cloudflare" / "public" / "contact" / "index.html").read_text(encoding="utf-8")
     s = s.replace("<head>", '<head>\n<meta name="robots" content="noindex,nofollow">', 1)
     s = rep(s, '</div></nav>\n<div class="wrap">', '</div></nav>\n' + v2bar("/contact/") + '<div class="wrap">')
-    s = rep(s, '<a href="#privacy">개인정보 수집·이용 안내</a></span>', '<a href="#privacy">개인정보 수집·이용 안내</a> · <a href="/privacy.html">개인정보처리방침</a></span>')
-    assert '<script src="/contact/app.js"></script>' in s
-    s = rep(s, "<span>환율 조회 · 금리 모니터 운영자에게 문의·건의사항을 보내는 곳입니다.</span>", "<span>환율 조회 · 금리 모니터 · 커뮤니티 운영자에게 문의·건의사항을 보내는 곳입니다.</span>")
-    s = rep(s, '<label><input type="radio" name="kind" value="건의사항">건의사항</label>\n', '<label><input type="radio" name="kind" value="건의사항">건의사항</label>\n                <label><input type="radio" name="kind" value="광고·제휴">광고·제휴</label>\n')   # 상업용은 광고·제휴 문의를 받는다
-    s = s.replace("있었으면 하는 기능 같은 건의, 그 밖의", "있었으면 하는 기능 같은 건의, 광고·제휴, 그 밖의")
+    s = rep(s, '<a href="#privacy" data-i18n="tocPrivacy">개인정보 수집·이용 안내</a></span>', '<a href="#privacy" data-i18n="tocPrivacy">개인정보 수집·이용 안내</a> · <a href="/privacy.html" data-i18n="policy">개인정보처리방침</a></span>')
+    assert '<script src="/contact/i18n.js"></script>\n<script src="/contact/app.js"></script>' in s   # 외국어(접속 나라별) — v2/functions/contact/_middleware.js
+    s = rep(s, '<span data-i18n="foot1">환율 조회 · 금리 모니터 운영자에게 문의·건의사항을 보내는 곳입니다.</span>', '<span data-i18n="foot1v2">환율 조회 · 금리 모니터 · 커뮤니티 운영자에게 문의·건의사항을 보내는 곳입니다.</span>')
+    s = rep(s, '<label><input type="radio" name="kind" value="건의사항"><span data-i18n="k3">건의사항</span></label>\n', '<label><input type="radio" name="kind" value="건의사항"><span data-i18n="k3">건의사항</span></label>\n                <label><input type="radio" name="kind" value="광고·제휴"><span data-i18n="k4">광고·제휴</span></label>\n')   # 상업용은 광고·제휴 문의를 받는다
+    s = rep(s, '<p class="muted small" data-i18n="lead">사이트 이용 방법, 환율·금리 데이터 오류, 있었으면 하는 기능 같은 건의, 그 밖의', '<p class="muted small" data-i18n="lead2">사이트 이용 방법, 환율·금리 데이터 오류, 있었으면 하는 기능 같은 건의, 광고·제휴, 그 밖의')
     return addcom(s)
 
 
@@ -547,7 +547,8 @@ def main():
     (OUT / "community" / "index.html").write_text(com, encoding="utf-8")
     (OUT / "contact").mkdir(exist_ok=True)
     (OUT / "contact" / "index.html").write_text(sides(build_contact(), 1120), encoding="utf-8")
-    (OUT / "contact" / "app.js").write_text((ROOT / "cloudflare" / "public" / "contact" / "app.js").read_text(encoding="utf-8"), encoding="utf-8")
+    for js in ("app.js", "i18n.js"):
+        (OUT / "contact" / js).write_text((ROOT / "cloudflare" / "public" / "contact" / js).read_text(encoding="utf-8"), encoding="utf-8")
     (OUT / "index.html").write_text(fx.replace(FONT_ABS, "/fonts/pretendard/"), encoding="utf-8")
     (OUT / "rates" / "index.html").write_text(rates.replace(FONT_ABS, "/fonts/pretendard/"), encoding="utf-8")
     (OUT / "privacy.html").write_text(PRIVACY, encoding="utf-8")

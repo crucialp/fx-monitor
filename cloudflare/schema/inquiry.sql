@@ -7,7 +7,9 @@ CREATE TABLE IF NOT EXISTS inquiries (
   name TEXT, email TEXT,
   ip TEXT, ua TEXT,
   created INTEGER NOT NULL,
-  status INTEGER NOT NULL DEFAULT 0          -- 0 새 문의, 1 읽음, 2 처리 완료
+  status INTEGER NOT NULL DEFAULT 0,         -- 0 새 문의, 1 읽음, 2 처리 완료
+  lang TEXT, cc TEXT                         -- 2026-11-30 추가: 문의 화면 언어(ko·en·ja·zh-Hans·zh-Hant), 접속 나라(cf.country). 그 전 문의는 NULL
 );
+-- 이미 있는 표에는: ALTER TABLE inquiries ADD COLUMN lang TEXT; ALTER TABLE inquiries ADD COLUMN cc TEXT;
 CREATE INDEX IF NOT EXISTS inquiries_list ON inquiries (status, id DESC);
 CREATE INDEX IF NOT EXISTS inquiries_ip ON inquiries (ip, created);

@@ -123,78 +123,81 @@ textarea{resize:vertical;line-height:1.6}
 @media (max-width:860px){.two{grid-template-columns:1fr}}
 .side{display:grid;gap:14px}
 .side .card{padding:18px 20px}
+/* 외국어 화면(서버가 <html class="i18n">): i18n.js 가 글자를 바꿀 때까지 숨기고, 스크립트가 안 돌아도 1.5초 뒤엔 보이게 */
+html.i18n body{visibility:hidden;animation:i18n-show 0s 1.5s forwards}
+@keyframes i18n-show{to{visibility:visible}}
 </style>
 </head>
 <body>
 <nav class="sitebar" aria-label="사이트"><div class="sitebar-in"><a href="/" id="sb-fx">환율 조회</a><a href="/rates/" id="sb-rates">금리 모니터</a><a href="/contact/" id="sb-ask" aria-current="page">문의·건의사항</a></div></nav>
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow">USD/KRW · 금리 · 운영자에게 문의·건의</div>
+    <div class="eyebrow" data-i18n="eyebrow">USD/KRW · 금리 · 운영자에게 문의·건의</div>
     <div class="toprow">
-      <h1>문의·건의사항</h1>
-      <div class="updbox"><span class="updmsg">보낸 글은 운영자만 봅니다. 답장이 필요하면 이메일을 적어 주세요.</span></div>
+      <h1 data-i18n="title">문의·건의사항</h1>
+      <div class="updbox"><span class="updmsg" data-i18n="updmsg">보낸 글은 운영자만 봅니다. 답장이 필요하면 이메일을 적어 주세요.</span></div>
     </div>
   </header>
 
-  <nav class="toc" aria-label="목차">
+  <nav class="toc" aria-label="목차" data-i18n-aria="title">
     <div class="navrow">
       <ul>
-        <li><a href="#write">문의·건의 쓰기</a></li>
-        <li><a href="#privacy">개인정보 수집·이용 안내</a></li>
-        <li><a href="#limits">처리·제한</a></li>
+        <li><a href="#write" data-i18n="tocWrite">문의·건의 쓰기</a></li>
+        <li><a href="#privacy" data-i18n="tocPrivacy">개인정보 수집·이용 안내</a></li>
+        <li><a href="#limits" data-i18n="tocLimits">처리·제한</a></li>
       </ul>
     </div>
   </nav>
 
   <main>
-    <div class="pagehead"><span class="eyebrow">문의·건의사항</span><h2>운영자에게 보내기</h2><p class="muted small">사이트 이용 방법, 환율·금리 데이터 오류, 있었으면 하는 기능 같은 건의, 그 밖의 의견을 보내 주세요. 보낸 내용은 다른 이용자에게 보이지 않습니다.</p></div>
+    <div class="pagehead"><span class="eyebrow" data-i18n="title">문의·건의사항</span><h2 data-i18n="h2">운영자에게 보내기</h2><p class="muted small" data-i18n="lead">사이트 이용 방법, 환율·금리 데이터 오류, 있었으면 하는 기능 같은 건의, 그 밖의 의견을 보내 주세요. 보낸 내용은 다른 이용자에게 보이지 않습니다.</p></div>
     <div class="two">
       <section id="write" style="padding-top:16px">
         <div class="card">
           <form class="wf" id="f" novalidate>
-            <div class="field" role="radiogroup" aria-label="문의 종류">문의 종류
+            <div class="field" role="radiogroup" aria-label="문의 종류" data-i18n-aria="kindLabel"><span data-i18n="kindLabel">문의 종류</span>
               <div class="kinds" id="kinds">
-                <label><input type="radio" name="kind" value="사이트 이용">사이트 이용</label>
-                <label><input type="radio" name="kind" value="데이터 오류 신고">데이터 오류 신고</label>
-                <label><input type="radio" name="kind" value="건의사항">건의사항</label>
-                                <label><input type="radio" name="kind" value="기타">기타</label>
+                <label><input type="radio" name="kind" value="사이트 이용"><span data-i18n="k1">사이트 이용</span></label>
+                <label><input type="radio" name="kind" value="데이터 오류 신고"><span data-i18n="k2">데이터 오류 신고</span></label>
+                <label><input type="radio" name="kind" value="건의사항"><span data-i18n="k3">건의사항</span></label>
+                                <label><input type="radio" name="kind" value="기타"><span data-i18n="k5">기타</span></label>
               </div>
             </div>
-            <label class="field">제목<input id="ftitle" maxlength="80" autocomplete="off" required></label>
-            <label class="field">내용<textarea id="fbody" rows="9" maxlength="3000" required placeholder="오류 신고라면 어느 페이지·어떤 숫자인지 함께 적어 주세요."></textarea></label>
+            <label class="field"><span data-i18n="fTitle">제목</span><input id="ftitle" maxlength="80" autocomplete="off" required></label>
+            <label class="field"><span data-i18n="fBody">내용</span><textarea id="fbody" rows="9" maxlength="3000" required data-i18n-ph="phBody" placeholder="오류 신고라면 어느 페이지·어떤 숫자인지 함께 적어 주세요."></textarea></label>
             <span class="count" id="fcount">0 / 3,000</span>
             <div class="who">
-              <label class="field"><span>이름 또는 닉네임 <span class="muted">(선택)</span></span><input id="fname" maxlength="30" autocomplete="name"></label>
-              <label class="field"><span>답장 받을 이메일 <span class="muted">(선택)</span></span><input id="femail" type="email" maxlength="100" autocomplete="email" inputmode="email"></label>
+              <label class="field"><span><span data-i18n="fName">이름 또는 닉네임</span> <span class="muted" data-i18n="opt">(선택)</span></span><input id="fname" maxlength="30" autocomplete="name"></label>
+              <label class="field"><span><span data-i18n="fEmail">답장 받을 이메일</span> <span class="muted" data-i18n="opt">(선택)</span></span><input id="femail" type="email" maxlength="100" autocomplete="email" inputmode="email"></label>
             </div>
             <input class="hp" id="fhp" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <label class="agree"><input type="checkbox" id="fagree"><span>[필수] 문의 처리를 위해 아래 '개인정보 수집·이용 안내'의 항목을 수집·이용하는 데 동의합니다.</span></label>
+            <label class="agree"><input type="checkbox" id="fagree"><span data-i18n="agree">[필수] 문의 처리를 위해 아래 '개인정보 수집·이용 안내'의 항목을 수집·이용하는 데 동의합니다.</span></label>
             <p class="err" id="ferr" role="alert"></p>
-            <div class="factions"><button type="submit" class="nx-btn primary" id="fsend">보내기</button><span class="note">1분에 1건, 하루 5건까지</span></div>
+            <div class="factions"><button type="submit" class="nx-btn primary" id="fsend" data-i18n="send">보내기</button><span class="note" data-i18n="sendNote">1분에 1건, 하루 5건까지</span></div>
           </form>
           <div class="done" id="done" hidden>
-            <h3>보냈습니다</h3>
+            <h3 data-i18n="doneH">보냈습니다</h3>
             <p class="muted" id="donemsg"></p>
-            <button type="button" class="nx-btn" id="again">하나 더 쓰기</button>
+            <button type="button" class="nx-btn" id="again" data-i18n="again">하나 더 쓰기</button>
           </div>
         </div>
       </section>
       <div class="side">
         <section id="privacy" style="padding-top:16px">
-          <div class="head"><h3>개인정보 수집·이용 안내</h3></div>
+          <div class="head"><h3 data-i18n="tocPrivacy">개인정보 수집·이용 안내</h3></div>
           <ul class="notes">
-            <li><b>수집 항목.</b> 문의 종류·제목·내용, 적은 경우 이름(닉네임)·이메일. 스팸 대응을 위해 접속 IP와 브라우저 정보.</li>
-            <li><b>이용 목적.</b> 문의 확인과 답장, 도배·악성 전송 막기. 다른 용도로 쓰거나 남에게 주지 않습니다.</li>
-            <li><b>보관 기간.</b> IP·브라우저 정보는 90일, 문의 내용과 이름·이메일은 받은 날부터 1년 보관 뒤 지웁니다. 지워 달라고 하시면 바로 지웁니다.</li>
-            <li><b>거부할 권리.</b> 동의하지 않을 수 있지만, 그러면 문의를 보낼 수 없습니다. 이름·이메일은 적지 않아도 됩니다(그 경우 답장은 못 드립니다).</li>
+            <li data-i18n="p1"><b>수집 항목.</b> 문의 종류·제목·내용, 적은 경우 이름(닉네임)·이메일. 스팸 대응을 위해 접속 IP와 브라우저 정보.</li>
+            <li data-i18n="p2"><b>이용 목적.</b> 문의 확인과 답장, 도배·악성 전송 막기. 다른 용도로 쓰거나 남에게 주지 않습니다.</li>
+            <li data-i18n="p3"><b>보관 기간.</b> IP·브라우저 정보는 90일, 문의 내용과 이름·이메일은 받은 날부터 1년 보관 뒤 지웁니다. 지워 달라고 하시면 바로 지웁니다.</li>
+            <li data-i18n="p4"><b>거부할 권리.</b> 동의하지 않을 수 있지만, 그러면 문의를 보낼 수 없습니다. 이름·이메일은 적지 않아도 됩니다(그 경우 답장은 못 드립니다).</li>
           </ul>
         </section>
         <section id="limits" style="padding-top:8px">
-          <div class="head"><h3>처리·제한</h3></div>
+          <div class="head"><h3 data-i18n="tocLimits">처리·제한</h3></div>
           <ul class="notes">
-            <li><b>답장.</b> 이메일을 적은 문의에만 운영자가 직접 메일로 답합니다. 개인이 운영하는 사이트라 며칠 걸릴 수 있습니다.</li>
-            <li><b>투자 상담은 하지 않습니다.</b> 환율·금리 전망이나 매매 시점에 대한 개인 상담에는 답하지 않습니다.</li>
-            <li><b>제한.</b> 1분에 1건, 1시간에 3건, 하루 5건. 제목 80자·내용 3,000자까지. 홍보성 문구는 보낼 수 없습니다.</li>
+            <li data-i18n="l1"><b>답장.</b> 이메일을 적은 문의에만 운영자가 직접 메일로 답합니다. 개인이 운영하는 사이트라 며칠 걸릴 수 있습니다.</li>
+            <li data-i18n="l2"><b>투자 상담은 하지 않습니다.</b> 환율·금리 전망이나 매매 시점에 대한 개인 상담에는 답하지 않습니다.</li>
+            <li data-i18n="l3"><b>제한.</b> 1분에 1건, 1시간에 3건, 하루 5건. 제목 80자·내용 3,000자까지. 홍보성 문구는 보낼 수 없습니다.</li>
           </ul>
         </section>
       </div>
@@ -202,10 +205,11 @@ textarea{resize:vertical;line-height:1.6}
   </main>
 
   <footer>
-    <span>환율 조회 · 금리 모니터 운영자에게 문의·건의사항을 보내는 곳입니다.</span>
-    <span>문의를 보내면 스팸 대응을 위해 접속 IP와 브라우저 정보가 90일간 저장된다 · <a href="#privacy">개인정보 수집·이용 안내</a></span>
+    <span data-i18n="foot1">환율 조회 · 금리 모니터 운영자에게 문의·건의사항을 보내는 곳입니다.</span>
+    <span><span data-i18n="foot2">문의를 보내면 스팸 대응을 위해 접속 IP와 브라우저 정보가 90일간 저장된다 ·</span> <a href="#privacy" data-i18n="tocPrivacy">개인정보 수집·이용 안내</a></span>
   </footer>
 </div>
+<script src="/contact/i18n.js"></script>
 <script src="/contact/app.js"></script>
 </body>
 </html>
