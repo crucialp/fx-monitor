@@ -11,18 +11,17 @@
 import json
 import re
 import shutil
-import statistics
 import subprocess
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 RATE_REPO = Path(r"C:/Users/박도담/rate-monitor")
 OUT = ROOT / "v2" / "dist"
+sys.path.insert(0, str(ROOT / "scripts"))
+import forecast_build as FB   # 본 사이트 원/달러 전망 생성기(build 함수)
 LIVE = "https://fx-monitor.pages.dev"
 QL = ["4Q26", "1Q27", "2Q27", "3Q27", "4Q27"]
-# 국내 기관 중 자체 보고서(또는 그 수치를 인용한 보도)가 출처인 곳 — 나머지 12곳은 연합인포맥스 월례 설문 응답
-DOMESTIC_OWN = ["대신증권", "유안타증권", "iM증권", "한화투자증권", "한국투자증권", "IBK투자증권"]
-DOMESTIC_SHORT = {"대신증권": "대신", "유안타증권": "유안타", "iM증권": "iM", "한화투자증권": "한화투자", "한국투자증권": "한국투자", "IBK투자증권": "IBK투자"}
 
 
 def rep(s, a, b, cnt=1):
@@ -111,6 +110,64 @@ TV_CAL = """<div class="tvbox" style="height:560px"><div class="tradingview-widg
 
 
 # ================================================================== 환율 조회 ver2
+# ================================================================== 원/달러 기관 전망(ver2)
+def v2_usd(D):
+    """본 사이트 forecast/usd.json → ver2 용 데이터. 설문(svy) 행·자료를 빼고 같은 기관 자체 보고서(own)를 넣는다."""
+    D = json.loads(json.dumps(D))
+    own = D.get("own", [])
+    names = {r["n"] for r in own}
+    svy_urls = {u for r in D["inst"] + D["excluded"] if r.get("svy") for _, u in r["src"]}
+    svy_urls -= {u for r in own for _, u in r["src"]}   # 설문 행에 같이 적힌 자체 보고서 링크(KB국민 11/28)는 남긴다
+    D["inst"] = [r for r in D["inst"] if not r.get("svy") and r["n"] not in names] + [{k: v for k, v in r.items() if k != "ex"} for r in own]
+    exn = {r["ex"] for r in own if r.get("ex")}
+    D["excluded"] = [e for e in D["excluded"] if not e.get("svy") and e["n"] not in exn]
+    for g in ("foreign", "domestic"):
+        for v in D[g]["views"]:
+            v.update(v.pop("v2", {}))
+            v["src"] = [x for x in v["src"] if x[1] not in svy_urls]
+    D["domestic"]["foot"] = []
+    no_svy = lambda t: "설문" not in t and "#aggregates" not in t
+    sent = lambda t: " ".join(x for x in re.split(r"(?<=\.) ", t) if no_svy(x))   # 설문 이야기 문장만 빼기
+    for k in ("up", "down"):
+        D["now"][k] = [sent(t) for t in D["now"][k]]
+    D["aggNotes"] = [x for x in (sent(t) for t in D.get("aggNotes", [])) if x]
+    D["next"] = [t for t in D["next"] if no_svy(t)]
+    D["notes"] = [t for t in D["notes"] if no_svy(t) and "국내" not in t]   # 국내 평균 숫자를 말하는 해설은 v2_text 가 새로
+    D["method"] = [t.replace("견해 표·기타 집계에만", "견해 표에만") for t in D["method"] if no_svy(t) or t.startswith("<b>기준이 섞여")]   # 기준 줄은 v2_text 가 다시 씀
+    D["method"] = ["<b>집계치 분리.</b> 블룸버그 컨센서스는 공개 보고서가 인용한 값을 비교용으로만 싣고 평균에는 넣지 않는다." if t.startswith("<b>집계치 분리") else t for t in D["method"]]
+    D["_svy_urls"] = sorted(svy_urls)
+    return D
+
+
+def v2_text(D, info):
+    """설문을 뺀 평균으로 ver2 의 제목 요약·카드 꼬리말·해설·국내 표 머리를 만든다(숫자는 생성기 계산값)."""
+    ST, QL, G = info["ST"], info["QL"], info["G"]
+    w = lambda x: f"{x['mean']:,}" if x else "–"
+    f0, d0, fl, dl = ST["f"][0], ST["d"][0], ST["f"][-1], ST["d"][-1]
+    nf, nd = len(G["f"]), len(G["d"])
+    def way(a, b):
+        return "하락" if a and b and b["mean"] < a["mean"] else "상승" if a and b and b["mean"] > a["mean"] else "보합"
+    wf, wd = way(f0, fl), way(d0, dl)
+    MOVE = {"하락": "내려가고(원화 강세)", "상승": "올라가(원화 약세)", "보합": "제자리여서"}
+    tail = ("두 그룹 모두 2027년 말로 갈수록 완만한 원화 강세(환율 하락)를 예상한다." if wf == wd == "하락" else
+            "두 그룹 모두 2027년 말로 갈수록 원화 약세(환율 상승)를 예상한다." if wf == wd == "상승" else
+            f"2027년 말로 갈수록 외국계 평균은 {MOVE[wf]}, 국내 평균은 {MOVE[wd]} 방향이 엇갈린다.")
+    D["lede"] = (f"외국계 {nf}곳과 국내 {nd}곳이 직접 공개한 분기별 원/달러 전망(보고서 또는 그 수치를 인용한 보도)을 기관당 하나씩 모아 평균을 냈다. "
+                 f"{QL[0]} 평균은 외국계 {w(f0)}원·국내 {w(d0)}원, {QL[-1]}은 외국계 {w(fl)}원·국내 {w(dl)}원이다. {tail}")
+    D["lastFoot"] = f"{QL[-1]}까지 낸 곳은 외국계 {fl['n'] if fl else 0}곳·국내 {dl['n'] if dl else 0}곳"
+    BN = {"eop": "분기말", "avg": "분기평균", "": "미표기"}
+    by = {}
+    for g in ("f", "d"):
+        for r in G[g]:
+            by.setdefault(BN.get(r.get("basis", ""), r.get("basis", "")), []).append(r["n"])
+    basis = ", ".join(f"{k}: {'·'.join(v)}" for k, v in by.items())
+    D["notes"] = [f"<b>국내 평균은 기관 자체 보고서 기준이다.</b> {'·'.join(r['n'] for r in G['d'])}이 직접 낸 보고서(또는 그 수치를 인용한 보도)의 분기 경로다. 같은 기관이 여러 번 냈으면 가장 최근 것을 쓴다."] + D["notes"]
+    D["method"] = [f"<b>기준이 섞여 있다.</b> {basis}." if t.startswith("<b>기준이 섞여") else t for t in D["method"]]
+    q1 = ST["d"][1] if len(ST["d"]) > 1 else None
+    D["domestic"]["head"] = (f"국내 증권사·은행 {nd}곳이 직접 낸 2027 전망의 분기 경로다. 평균은 {QL[0]} {w(d0)}원에서 {QL[-1]} {w(dl)}원으로 간다."
+                             + (f" {QL[1]}은 {q1['lo']:,}~{q1['hi']:,}원 사이다." if q1 else ""))
+
+
 def build_fx():
     s = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
 
@@ -279,123 +336,20 @@ def build_fx():
         c["agg"] = [a for a in c.get("agg", []) if not a.get("svy")]
     s = s[:m.start()] + "/*FX2-DATA*/var FX2=" + json.dumps(fx2, ensure_ascii=False, separators=(",", ":")) + ";/*FX2-END*/" + s[m.end():]
 
-    # ---------------- 2페이지: 기관 전망(자체 공개 수치만) ----------------
-    m = re.search(r"var INST=\{\s*f:(\{.*?\}),\s*d:(\{.*?\})\s*\};", s, re.S)
-    f, d = json.loads(m.group(1)), json.loads(m.group(2))
-    for k in DOMESTIC_OWN:
-        assert k in d, k
-    d2 = {k: d[k] for k in DOMESTIC_OWN}
-    s = s[:m.start()] + "var INST={\n    f:" + json.dumps(f, ensure_ascii=False, separators=(",", ":")) + ",\n    d:" + json.dumps(d2, ensure_ascii=False, separators=(",", ":")) + "\n  };" + s[m.end():]
-
-    def stat(g, i):
-        v = sorted(x[i] for x in g.values() if x[i] is not None)
-        if not v:
-            return None
-        return {"mean": sum(v) / len(v), "med": statistics.median(v), "lo": v[0], "hi": v[-1], "n": len(v),
-                "who": [k for k, x in g.items() if x[i] is not None]}
-    SF = [stat(f, i) for i in range(5)]
-    SD = [stat(d2, i) for i in range(5)]
-
-    # 리드 문장
-    a = s.index('<p class="lede">공개 출처에서 분기별 수치를 확인한')
-    b = s.index("</p>", a) + 4
-    s = s[:a] + (f'<p class="lede">외국계 7곳과 국내 {len(d2)}곳이 직접 공개한 분기별 원/달러 전망을 기관당 하나씩 모아 평균을 냈다. 두 그룹 모두 2027년까지 완만한 원화 강세를 예상한다.</p>') + s[b:]
-
-    # 상단 카드 2개(4Q26, 4Q27)
-    def card_pair(qi):
-        return (f'<span class="k"><span class="sw f"></span>외국계 ({SF[qi]["n"]}곳)</span><span class="v">{fmt(SF[qi]["mean"])}</span>\n'
-                f'        <span class="k"><span class="sw d"></span>국내 ({SD[qi]["n"] if SD[qi] else 0}곳)</span><span class="v">{fmt(SD[qi]["mean"]) if SD[qi] else "–"}</span>')
-    pairs = list(re.finditer(r'<span class="k"><span class="sw f"></span>외국계 \(\d+곳\)</span><span class="v">[\d,]+</span>\n\s*<span class="k"><span class="sw d"></span>국내 \(\d+곳\)</span><span class="v">[\d,]+</span>', s))
-    assert len(pairs) == 2, len(pairs)
-    for qi, mm in reversed(list(zip([0, 4], pairs))):
-        s = s[:mm.start()] + card_pair(qi) + s[mm.end():]
-    s = rep(s, '<span class="foot">국내 3Q27·4Q27은 표본이 4곳·3곳뿐</span>',
-            f'<span class="foot">국내 4Q27은 표본이 {SD[4]["n"]}곳뿐</span>')
-
-    # 분기별 평균 표
-    def cells(st, sep=False):
-        if not st:
-            return f'<td class="n big{" sep" if sep else ""}">–</td><td class="n">–</td><td class="n">–</td><td class="n">0</td>'
-        return (f'<td class="n big{" sep" if sep else ""}">{fmt(st["mean"])}</td><td class="n">{fmt(st["med"])}</td>'
-                f'<td class="n">{st["lo"]:,}~{st["hi"]:,}</td><td class="n">{st["n"]}</td>')
-    rows = "\n".join(f'          <tr><td class="q">{q}</td>{cells(SF[i])}{cells(SD[i], True)}</tr>' for i, q in enumerate(QL))
-    a = s.index('<section id="avg">')
-    tb = s.index("<tbody>", a) + len("<tbody>")
-    te = s.index("</tbody>", tb)
-    s = s[:tb] + "\n" + rows + "\n        " + s[te:]
-
-    # 평균에 들어간 기관(국내) 카드
-    a = s.index('<b>국내 평균에 들어간 기관</b></span>')
-    b = s.index("</div>", a)
-    groups = []
-    for i, q in enumerate(QL):
-        who = "·".join(DOMESTIC_SHORT[k] for k in SD[i]["who"]) if SD[i] else "없음"
-        groups.append(f"<span>{q} ({SD[i]['n'] if SD[i] else 0}곳): {who}</span>")
-    s = s[:a] + '<b>국내 평균에 들어간 기관</b></span>\n        ' + "\n        ".join(groups) + "\n      " + s[b:]
-    # 표 아래 해설 → 시안 설명
-    a = s.index('<ul class="notes">', s.index('<section id="avg">'))
-    b = s.index("</ul>", a) + 5
-    s = s[:a] + ('<ul class="notes"><li><b>국내 평균은 증권사 보고서 기준이다.</b> 유안타·대신·iM·한화투자·한국투자·IBK투자증권이 직접 낸 보고서(또는 그 수치를 인용한 보도)의 분기 경로다.</li>'
-                 '<li><b>기준이 섞여 있다.</b> 유안타·대신은 분기말, iM·한화·한국투자는 분기평균, IBK투자는 연말 근사치다.</li></ul>') + s[b:]
-    # 블룸버그 컨센서스 비교: 공개 보고서가 인용한 값만(MUFG·현대경제연구원), 2차 정리글 줄은 뺌. 이 사이트 평균은 다시 계산한 값
-    a, b = cut(s, '  <section id="consensus">', "  </section>")
-    sec = s[a:b]
-    sec = re.sub(r'<tr><td class="inst">블룸버그 중간값 \(국내외 28개사\).*?</tr>\s*', "", sec, flags=re.S)
-    def ours(label, sub, st, src):
-        tds = "".join(f'<td class="n">{fmt(x["mean"])}</td>' if x else '<td class="n empty">–</td>' for x in st)
-        return f'<tr class="ours"><td class="inst">{label}<span class="sub">{sub}</span></td><td class="date">{src[0]}</td>{tds}<td class="src"><a href="{src[1]}">{src[2]}</a></td></tr>'
-    nd = "·".join(str(x["n"]) if x else "0" for x in SD)
-    sec = re.sub(r'<tr class="ours"><td class="inst"><span class="sw d sq".*?</tr>',
-                 ours('<span class="sw d sq" style="margin-right:8px;vertical-align:0"></span>국내 평균', nd + "곳", SD, ("9/28~10/19 발표", "#domestic", "국내 기관 표")), sec, flags=re.S)
-    sec = sec.replace("① 2026년 12월 값 ② 2027년 말 값. ", "")
-    sec = re.sub(r'<p class="small muted">한경 외환전문가 설문, 연합인포맥스·로이터 집계처럼.*?</p>', "", sec, flags=re.S)
-    sec += ('<h3>블룸버그에서 직접 보기</h3><div class="linkgrid">'
-            '<a class="lcard" href="https://www.bloomberg.com/quote/USDKRW:CUR" target="_blank" rel="noopener"><b>Bloomberg · USD/KRW 시세</b><span>실시간 시세와 관련 기사(영문)</span></a>'
-            '<a class="lcard" href="https://www.bloomberg.com/markets/currencies" target="_blank" rel="noopener"><b>Bloomberg · 환율 시장</b><span>주요 통화 시세와 외환 기사(영문)</span></a>'
-            '</div>' + ad())
-    s = s[:a] + sec + s[b:]
-
-    # ---------------- 3페이지 ----------------
-    a, b = cut(s, '<main id="p3"', "</main>")
-    p3 = s[a:b]
-
-    def drop_rows(seg, pred):
-        out, pos = [], 0
-        for mt in re.finditer(r"<tr\b[^>]*>.*?</tr>", seg, re.S):
-            out.append(seg[pos:mt.start()])
-            if not pred(mt.group(0)):
-                out.append(mt.group(0))
-            pos = mt.end()
-        out.append(seg[pos:])
-        return "".join(out)
-    only_kb = lambda r: (set(re.findall(r'href="https?://([^/"]+)', r)) or {"x"}) <= {"kbthink.com", "www.kbthink.com"}
-    # 국내 마스터 표·견해 표: 연합인포맥스 설문(KB Think 재게재)만 출처인 줄 삭제
-    da = p3.index("국내 기관")
-    p3 = p3[:da] + drop_rows(p3[da:p3.index('<section id="aggregates">')], only_kb) + p3[p3.index('<section id="aggregates">'):]
-    # 기타 집계(한경 설문·인포맥스 집계·로이터 등) 칸 삭제
-    ga, gb = cut(p3, '<section id="aggregates">', "</section>")
-    p3 = p3[:ga] + p3[gb:]
-    # 평균에서 뺀 자료: 설문 줄 삭제
-    xa = p3.index("<h2>평균에서 뺀 자료</h2>")
-    xb = p3.index("<h2>산출 기준과 한계</h2>")
-    p3 = p3[:xa] + drop_rows(p3[xa:xb], only_kb) + p3[xb:]
-    # 산출 기준 문구
-    p3 = rep(p3, "설문 응답과 자체 보고서가 함께 있으면 더 늦게 나온 것을 쓴다.", "기관이 직접 공개한 보고서나 그 수치를 인용한 보도만 쓴다.")
-    p3 = rep(p3, "<b>집계치 분리.</b> 블룸버그·한경·로이터 집계는 개별 응답을 이미 포함하므로 따로 표기했다.",
-             "<b>집계치 분리.</b> 블룸버그 컨센서스는 공개 보고서가 인용한 값을 비교용으로만 싣고 평균에는 넣지 않는다.")
-    p3 = p3.replace("연합인포맥스 설문·UOB·Westpac은 기준 미표기다", "UOB·Westpac은 기준 미표기다")
-    # 민감도(설문값 기준) 삭제
-    ma = p3.index("<h3>민감도: 국내 4Q26 평균</h3>")
-    mb = p3.index("</table>", ma) + len("</table>")
-    mb = p3.index("</div>", mb) + len("</div>") if p3[mb:mb + 40].strip().startswith("</div>") else mb
-    p3 = p3[:ma] + p3[mb:]
-    # 다음 업데이트 일정의 인포맥스 설문 줄 삭제
-    la = p3.index("<li><b>10/30 전후</b> 연합인포맥스 11월 설문")
-    lb = p3.index("</li>", la) + 5
-    p3 = p3[:la] + p3[lb:]
-    p3 = p3.replace('<div class="pagefoot">', ad() + '\n    <div class="pagefoot">', 1)
-    s = s[:a] + p3 + s[b:]
+    # ---------------- 2·3페이지 원/달러 기관 전망: 본 사이트와 같은 생성기(scripts/forecast_build.py)에 설문을 뺀 데이터를 넣는다 ----------------
+    # 연합인포맥스 월말 설문(svy) 행 대신 같은 기관의 자체 보고서(usd.json 의 own)를 쓰고, 설문을 말하는 문장은 평균에서 다시 만든다(2026-11-30)
+    D = v2_usd(json.loads((ROOT / "forecast" / "usd.json").read_text(encoding="utf-8")))
+    _, info = FB.build(s, D, log=lambda *a: None)          # 1차: 평균만 계산
+    v2_text(D, info)
+    s, info = FB.build(s, D, log=lambda *a: None)          # 2차: 평균으로 만든 문장까지 넣어 다시
+    s = rep(s, "가장 최근의 분기 경로만 쓴다. 설문 응답과 자체 보고서가 함께 있으면 더 늦게 나온 것을 쓴다.",
+            "가장 최근의 분기 경로만 쓴다. 기관이 직접 공개한 보고서나 그 수치를 인용한 보도만 쓴다.")
+    ga, gb = cut(s, '  <!-- ============ 기타 집계 ============ -->', "  </section>\n")   # 설문·포지션 집계 칸 삭제
+    s = s[:ga] + s[gb:]
     s = s.replace('<li><a href="#aggregates">기타 집계</a></li>', "")   # 없앤 칸으로 가는 바로가기도 빼기
+    a, b = cut(s, '<main id="p3"', "</main>")
+    p3 = s[a:b].replace('<div class="pagefoot">', ad() + '\n    <div class="pagefoot">', 1)
+    s = s[:a] + p3 + s[b:]
 
     # ---------------- 4페이지: 자동 목록 화면은 그대로, 출처만 공식 기관 발표(v2/functions/api/news.js) ----------------
     a, b = cut(s, '  <main id="p4" data-page="4" hidden>', "  </main>")
@@ -423,13 +377,9 @@ def build_fx():
     s = s.replace("</header>", "</header>\n" + ad("상단 광고 영역"), 1)
 
     # ---- 상업 이용 점검(10/26): 로이터 포지션 설문·연합인포맥스 설문 인용, 원문 미확인 2차 출처(SNS·블로그) 줄 삭제 ----
-    s, n1 = re.subn(r'\s*<li><b>포지션\.</b> 로이터 10/1 포지션 폴.*?</li>', '', s, count=1, flags=re.S)
-    s = rep(s, '연준 9월 FOMC 인상, 미 10년물 5.2%대(<a href="https://kbthink.com/news-list/view.html?newsId=20260930080003794" target="_blank" rel="noopener">연합인포맥스 설문</a>). 10/5 장중 5.349%',
-            '연준 9월 FOMC 인상, 미 10년물 10/5 장중 5.349%')
     s = re.sub(r'<a href="https://kbthink\.com[^"]*"[^>]*>설문[^<]*</a>\s*·\s*', '', s)
-    s, n2 = re.subn(r'\s*<tr><td><span class="sw f"></span></td><td class="inst">JP모건</td><td class="date">2026-07-04</td>.*?</tr>', '', s, count=1, flags=re.S)
-    s, n3 = re.subn(r'\s*<tr><td><span class="sw d"></span></td><td class="inst">KB국민·우리은행</td>.*?</tr>', '', s, count=1, flags=re.S)
-    assert n1 == n2 == n3 == 1, (n1, n2, n3)
+    left = [u for u in D["_svy_urls"] if u in s] + re.findall(r'kbthink[^"]*"[^>]*>[^<]*설문', s)
+    assert not left, ("설문 출처가 남음", left[:5])
 
     # 아래쪽 안내
     s = rep(s, '<span>방문 통계를 위해 접속 IP·대략적 위치·브라우저 정보를 90일간 기록합니다(사이트 운영자만 열람).</span>',
