@@ -144,7 +144,8 @@ function classify(title) {
   // 원자재·위험 선호
   if (/hormuz|tanker|pipeline|refiner(?:y|ies)|oil field|opec\+?/i.test(h) && /attack|fire|mine|seiz|disrupt|outage|halt|shut|cut (?:output|production)|strike/i.test(h)) return { cat: "oil", w: 0.75, fx: 1, kr: 1, ko: "원유 공급 차질" };
   if (/(?:bearish|bullish) on (?:oil|crude)/i.test(h)) { d = /bullish/i.test(h) ? 1 : -1; return { cat: "oil", w: 0.6, fx: d, kr: d, ko: d > 0 ? "유가 상승 전망" : "유가 하락 전망" }; }
-  if ((d = dir(h, "\\boil\\b|crude|brent|\\bwti\\b"))) return { cat: "oil", w: 0.7, fx: d, kr: d, ko: d > 0 ? "국제유가 상승" : "국제유가 하락" };
+  // 팜유·대두유 같은 식용유는 원유 가격이 아님
+  if ((d = dir(h.replace(/\b(?:palm|vegetable|cooking|edible|soy(?:bean)?|canola|rapeseed|sunflower|olive|fish|castor|essential|seed)\s+oils?\b/gi, ""), "\\boil\\b|crude|brent|\\bwti\\b"))) return { cat: "oil", w: 0.7, fx: d, kr: d, ko: d > 0 ? "국제유가 상승" : "국제유가 하락" };
   const EQ = "stocks|equities|wall street|nasdaq|s&p(?: 500)?|\\bdow\\b|kospi|nikkei|chipmakers|stock market";
   if (new RegExp(`(?:${EQ}|stock)[^.;:!?]{0,35}?\\b(?:sell-?off|rout|under pressure|losses|crash|bloodbath|slump|tumble|plunge|dump(?:s|ed)?|selling pressure)`, "i").test(h) || near(EQ, DOWN).test(h))
     return { cat: "risk", w: 0.7, fx: 1, kr: -1, ko: "위험회피(주가 약세)" };
@@ -199,7 +200,7 @@ export function wireFactors(items, kind, now, n = 3) {
   }
   return [...best.values()].sort((a, b) => b.score - a.score).slice(0, n).map((x) => {
     const t = x.it.t.length > 110 ? x.it.t.slice(0, 107).replace(/\s+\S*$/, "") + "…" : x.it.t;
-    return { e: x[kind], ko: x.ko + (RUMOR.test(x.it.t) ? " · 소식통 인용, 미확인" : ""), t, u: x.it.u, s: x.it.s, m: x.it.m };
+    return { cat: x.cat, e: x[kind], ko: x.ko + (RUMOR.test(x.it.t) ? " · 소식통 인용, 미확인" : ""), t, u: x.it.u, s: x.it.s, m: x.it.m };
   });
 }
 

@@ -62,9 +62,11 @@ function josa(text, a, b) {
 }
 const comma = (v) => Math.round(v).toLocaleString("en-US");
 // 요인 목록 ds({e: 대상을 올리는 쪽 +1/내리는 쪽 −1, s: 평소 대비 크기, text, short}) → 큰 순서 번호 목록(최대 6개)
+// 시장 요인으로 이미 나온 주제(유가·미국채·달러·엔·유로)의 외신은 겹치므로 뺀다(실제 시세가 우선)
 function factorList(ds, wf) {
-  const w = (wf || []).map((x) => ({ text: `(외신) ${x.ko}`, q: x.t, u: x.u, src: `${x.s} ${hm(x.m)}`, side: x.e > 0 ? "up" : "down" }));
-  return ds.filter((d) => d.e && d.s >= 0.05).sort((a, b) => b.s - a.s).slice(0, w.length ? 5 : 6).map((d) => ({ text: d.text, side: d.e > 0 ? "up" : "down" })).concat(w);
+  const top = ds.filter((d) => d.e && d.s >= 0.05).sort((a, b) => b.s - a.s), shown = new Set(top.slice(0, 5).map((d) => d.cat).filter(Boolean));
+  const w = (wf || []).filter((x) => !shown.has(x.cat)).map((x) => ({ text: `(외신) ${x.ko}`, q: x.t, u: x.u, src: `${x.s} ${hm(x.m)}`, side: x.e > 0 ? "up" : "down" }));
+  return top.slice(0, w.length ? 5 : 6).map((d) => ({ text: d.text, side: d.e > 0 ? "up" : "down" })).concat(w);
 }
 // 제목 앞머리: 대상과 같은 쪽으로 평소보다 크게(점수 1 이상) 움직인 요인 1~2개 → "A·B에 "
 function titleCause(ds, D) {
@@ -167,7 +169,7 @@ function fxBrief(usd, jpy, eur, dxy, yen, cny, oil, u10, kospi, evs, news, wire,
   // ---- 왜(추정): 대상 = 달러/원. +1 이면 달러/원을 올리는(원화 약세) 쪽
   const pct = (q) => (q && q.prev ? (q.now / q.prev - 1) * 100 : null);
   const ds = [];
-  if (dx != null) ds.push({ e: Math.sign(dx), s: Math.abs(dx) / 0.2, short: dx > 0 ? "달러 강세" : "달러 약세", text: `달러 전반 ${dx > 0 ? "강세" : "약세"}(달러인덱스 ${sg(dx, 2, "%")})` });
+  if (dx != null) ds.push({ cat: "usd", e: Math.sign(dx), s: Math.abs(dx) / 0.2, short: dx > 0 ? "달러 강세" : "달러 약세", text: `달러 전반 ${dx > 0 ? "강세" : "약세"}(달러인덱스 ${sg(dx, 2, "%")})` });
   const yp = pct(yen), cp = pct(cny), asia = [yp, cp].filter((v) => v != null);
   if (asia.length && (asia.length === 1 || Math.sign(asia[0]) === Math.sign(asia[1]))) {   // 엔·위안이 반대로 가면 '동반'이 아니므로 뺀다
     const av = asia.reduce((a, b) => a + b, 0) / asia.length;
@@ -179,9 +181,9 @@ function fxBrief(usd, jpy, eur, dxy, yen, cny, oil, u10, kospi, evs, news, wire,
     ds.push({ e: fn < 0 ? 1 : -1, s: Math.abs(fn) / 2500, short: fn < 0 ? "외국인 주식 순매도" : "외국인 주식 순매수",
       text: `외국인 코스피 ${fn < 0 ? "순매도" : "순매수"}(${fn < 0 ? "−" : "+"}${comma(Math.abs(fn))}억 원${kospi.pct != null ? `, 지수 ${sg(kospi.pct, 2, "%")}` : ""})` });
   }
-  if (u10) ds.push({ e: Math.sign(u10.chg), s: Math.abs(u10.chg) / 4, short: u10.chg > 0 ? "미국 금리 상승" : "미국 금리 하락", text: `미국채 10년 금리 ${u10.chg > 0 ? "상승" : "하락"}(${sg(u10.chg, 1, "bp")})` });
+  if (u10) ds.push({ cat: "ust", e: Math.sign(u10.chg), s: Math.abs(u10.chg) / 4, short: u10.chg > 0 ? "미국 금리 상승" : "미국 금리 하락", text: `미국채 10년 금리 ${u10.chg > 0 ? "상승" : "하락"}(${sg(u10.chg, 1, "bp")})` });
   const op = pct(oil);
-  if (op != null) ds.push({ e: Math.sign(op), s: Math.abs(op) / 2, short: op > 0 ? "유가 상승" : "유가 하락", text: `국제유가 ${op > 0 ? "상승" : "하락"}(WTI ${sg(op, 2, "%")})` });
+  if (op != null) ds.push({ cat: "oil", e: Math.sign(op), s: Math.abs(op) / 2, short: op > 0 ? "유가 상승" : "유가 하락", text: `국제유가 ${op > 0 ? "상승" : "하락"}(WTI ${sg(op, 2, "%")})` });
   for (const x of surprises(evs, now, ["US"])) ds.push({ e: x.hawk, s: 1.5, short: x.short, text: x.text });
   const decFx = decisions(evs, now, { KR: { 인상: -1, 인하: 1 }, US: { 인상: 1, 인하: -1 } });
   for (const x of decFx) if (x.e) ds.push(x);
@@ -233,8 +235,8 @@ function crossBrief(c, usd, X, yen, eu, kospi, wire, now) {
   // ---- 왜(추정): 대상 = 엔/원·유로/원. +1 이면 올리는 쪽
   const ds = [];
   if (U && !U.stale) ds.push({ e: Math.sign(U.d), s: Math.abs(U.d) / 5, short: U.d > 0 ? "원화 약세" : "원화 강세", text: `원화 ${U.d > 0 ? "약세" : "강세"}(달러/원 ${sg(U.d, 1, "원")})` });
-  if (c === "jpy" && yp != null) ds.push({ e: -Math.sign(yp), s: Math.abs(yp) / 0.4, short: yp < 0 ? "엔화 강세" : "엔화 약세", text: `엔화 ${yp < 0 ? "강세" : "약세"}(달러/엔 ${sg(yp, 2, "%")})` });
-  if (c === "eur" && ep != null) ds.push({ e: Math.sign(ep), s: Math.abs(ep) / 0.35, short: ep > 0 ? "유로화 강세" : "유로화 약세", text: `유로화 ${ep > 0 ? "강세" : "약세"}(유로/달러 ${sg(ep, 2, "%")})` });
+  if (c === "jpy" && yp != null) ds.push({ cat: "yen", e: -Math.sign(yp), s: Math.abs(yp) / 0.4, short: yp < 0 ? "엔화 강세" : "엔화 약세", text: `엔화 ${yp < 0 ? "강세" : "약세"}(달러/엔 ${sg(yp, 2, "%")})` });
+  if (c === "eur" && ep != null) ds.push({ cat: "eur", e: Math.sign(ep), s: Math.abs(ep) / 0.35, short: ep > 0 ? "유로화 강세" : "유로화 약세", text: `유로화 ${ep > 0 ? "강세" : "약세"}(유로/달러 ${sg(ep, 2, "%")})` });
   if (kospi && kospi.today && Number.isFinite(kospi.foreign)) {
     const fn = kospi.foreign;
     ds.push({ e: fn < 0 ? 1 : -1, s: Math.abs(fn) / 2500, short: fn < 0 ? "외국인 주식 순매도" : "외국인 주식 순매수",
@@ -272,7 +274,7 @@ function rateBrief(k3, k10, u2, u10, fc, meta, rnews, usd, oil, evs, wire, now) 
   }
   // ---- 왜(추정): 대상 = 국고채 3년 금리. +1 이면 금리를 올리는 쪽
   const ds = [];
-  if (u10) ds.push({ e: Math.sign(u10.chg), s: Math.abs(u10.chg) / 3, short: u10.chg > 0 ? "미국 금리 상승" : "미국 금리 하락", text: `미국채 금리 ${u10.chg > 0 ? "상승" : "하락"}(10년 ${sg(u10.chg, 1, "bp")})` });
+  if (u10) ds.push({ cat: "ust", e: Math.sign(u10.chg), s: Math.abs(u10.chg) / 3, short: u10.chg > 0 ? "미국 금리 상승" : "미국 금리 하락", text: `미국채 금리 ${u10.chg > 0 ? "상승" : "하락"}(10년 ${sg(u10.chg, 1, "bp")})` });
   for (const x of surprises(evs, now, ["US", "KR"])) ds.push({ e: x.hawk, s: 1.5, short: x.short, text: x.text });
   const decKr = decisions(evs, now, { KR: { 인상: 1, 인하: -1 }, US: { 인상: 1, 인하: -1 } });
   for (const x of decKr) if (x.e) ds.push(x);
@@ -290,7 +292,7 @@ function rateBrief(k3, k10, u2, u10, fc, meta, rnews, usd, oil, evs, wire, now) 
     }
   }
   const op = oil && oil.prev ? (oil.now / oil.prev - 1) * 100 : null;
-  if (op != null) ds.push({ e: Math.sign(op), s: Math.abs(op) / 3, short: op > 0 ? "유가 상승" : "유가 하락", text: `국제유가 ${op > 0 ? "상승" : "하락"}(WTI ${sg(op, 2, "%")})` });
+  if (op != null) ds.push({ cat: "oil", e: Math.sign(op), s: Math.abs(op) / 3, short: op > 0 ? "유가 상승" : "유가 하락", text: `국제유가 ${op > 0 ? "상승" : "하락"}(WTI ${sg(op, 2, "%")})` });
   const W = dayMove(usd, now);
   if (W && !W.stale) ds.push({ e: Math.sign(W.d), s: Math.abs(W.d) / 8, short: W.d > 0 ? "원화 약세" : "원화 강세", text: `원화 ${W.d > 0 ? "약세" : "강세"}(달러/원 ${sg(W.d, 1, "원")})` });
   const D = dir === "up" ? 1 : dir === "down" ? -1 : 0;
@@ -355,6 +357,6 @@ async function build(origin, k, c) {
 export const onRequestGet = (ctx) => {
   const u = new URL(ctx.request.url), origin = u.origin, k = u.searchParams.get("k") || "fx", c = u.searchParams.get("c") || "usd";
   if ((k !== "fx" && k !== "rate") || !["usd", "jpy", "eur"].includes(c)) return new Response("Not Found", { status: 404 });
-  return cached(ctx, `brief-v14-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
+  return cached(ctx, `brief-v15-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
 };
 export const onRequestOptions = options;
