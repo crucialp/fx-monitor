@@ -68,12 +68,12 @@ function near(src, t) {   // t 에서 20분 안의 가장 가까운 값
   for (const p of src) { const d = Math.abs(p[0] - t); if (d < bd) { bd = d; best = p[1]; } }
   return best;
 }
-function patch(m1, bk, hr) {
+// 점 = [분, 값, 옅음(1이면 다른 자료로 메운 점)]. faint: 이번 단계에서 메운 점을 옅게 그릴지
+function patch(m1, bk, hr, faint = 1) {
   if (!m1.length) {   // Yahoo 가 통째로 비면 예비 기록만으로
-    const only = bk.filter((p) => live(p[0]));
-    return { m1: only, w: only.length ? [[0, only.length - 1]] : [] };
+    return { m1: bk.filter((p) => live(p[0])).map((p) => [p[0], p[1], faint]) };
   }
-  const out = [], runs = [];
+  const out = [];
   const put = (a, va, b, vb, from = a) => {   // from < 시각 < b 를 메운다(맞춤 기준은 a·b 의 Yahoo 값)
     const inGap = (p) => p[0] > from && p[0] < b && live(p[0]);
     let src = bk.filter(inGap), all = bk;
@@ -84,18 +84,17 @@ function patch(m1, bk, hr) {
     if (oa === null) oa = ob === null ? 0 : ob;
     if (ob === null) ob = oa;
     oa = Math.max(-cap, Math.min(cap, oa)); ob = Math.max(-cap, Math.min(cap, ob));
-    const s0 = out.length;
     src.forEach((p) => {
       const f = Number.isFinite(b) ? (p[0] - a) / (b - a) : 0;
-      out.push([p[0], Math.round((p[1] + oa + (ob - oa) * f) * 100) / 100]);
+      out.push([p[0], Math.round((p[1] + oa + (ob - oa) * f) * 100) / 100, faint]);
     });
-    runs.push([s0, out.length - 1]);
   };
   m1.forEach((p, i) => { if (i && p[0] - m1[i - 1][0] > GAP) put(m1[i - 1][0], m1[i - 1][1], p[0], p[1]); out.push(p); });
   const L = m1[m1.length - 1];
   put(L[0], L[1], Infinity, null, L[0]);   // Yahoo 가 지금 멈춰 있으면 그 뒤도 바로 잇는다
-  return { m1: out, w: runs };
+  return { m1: out };
 }
+const runsOf = (m1) => { const r = []; m1.forEach((p, i) => { if (!p[2]) return; if (r.length && r[r.length - 1][1] === i - 1) r[r.length - 1][1] = i; else r.push([i, i]); }); return r; };
 
 async function backup(env, cur) {   // backup-worker 의 1분 기록(최근 72시간)
   try {
@@ -116,26 +115,37 @@ async function build(code, env) {
     chart(C.sym, "1m", "5d").catch(() => ({ t: [], c: [] })), chart(C.sym, "5m", "1mo"), wise(C.wise), backup(env, C.wise),
     XS ? chart("KRW=X", "1m", "5d").catch(() => null) : null, XS ? chart(XS[0], "1m", "5d").catch(() => null) : null,
     backup(env, "Y:KRW=X"), XS ? backup(env, "Y:" + XS[0]) : []]);
+  // TradingView 기록(backup-worker, T:): 같은 ICE 시세(FX_IDC)는 진하게, 다른 회사(IG) 호가는 Wise 보다 먼저 옅게(2026-11-30)
+  const TVX = { jpy: "T:FX:USDJPY", eur: "T:FX:EURUSD" }[code];
+  const [tIdc, tIg, tMaj] = await Promise.all([backup(env, "T:FX_IDC:USDKRW"), backup(env, "T:IG:USDKRW"), TVX ? backup(env, TVX) : []]);
+  const yk2 = new Map(yk); for (const [k, v] of tIdc) if (!yk2.has(k)) yk2.set(k, v);
   let m1 = [];
   (a.t || []).forEach((t, i) => { if (a.c[i] != null) m1.push([Math.floor(t / 60), r2(a.c[i])]); });
   if (XS) {
     const K = new Map(), Z = new Map();
     if (xk) xk.t.forEach((t, i) => { if (xk.c[i] != null) K.set(Math.floor(t / 60), xk.c[i]); });
     if (xm) xm.t.forEach((t, i) => { if (xm.c[i] != null) Z.set(Math.floor(t / 60), xm.c[i]); });
-    for (const [k, v] of yk) if (!K.has(k)) K.set(k, v);   // 차트에 없는 분은 현재가 기록으로
+    for (const [k, v] of yk2) if (!K.has(k)) K.set(k, v);   // 차트에 없는 분은 현재가 기록(Yahoo, TradingView ICE)으로
     for (const [k, v] of yx) if (!Z.has(k)) Z.set(k, v);
+    for (const [k, v] of tMaj) if (!Z.has(k)) Z.set(k, v);
     const X = [];
     const zAt = (k) => Z.get(k) ?? Z.get(k - 1) ?? Z.get(k + 1) ?? Z.get(k - 2) ?? Z.get(k + 2);   // 현재가 기록은 심볼마다 시각이 1~2분 어긋남
     for (const [k, u] of K) { const z = zAt(k); if (z) X.push([k, Math.round(XS[1](u, z) * 100) / 100]); }
     X.sort((p, q) => p[0] - q[0]);
-    if (X.length) m1 = patch(m1, X, []).m1;
-  } else if (yk.length) {
-    m1 = patch(m1, yk.map((p) => [p[0], r2(p[1])]), []).m1;   // 달러/원: 차트 빈칸을 현재가 기록으로
+    if (X.length) m1 = patch(m1, X, [], 0).m1;
+  } else if (yk2.size) {
+    m1 = patch(m1, [...yk2].sort((p, q) => p[0] - q[0]).map((p) => [p[0], r2(p[1])]), [], 0).m1;   // 달러/원: 차트 빈칸을 현재가 기록으로
   }
+  // 다른 회사(IG) 달러/원 호가로 만든 값: 엔·유로는 주요 통화(FX:)와 교차 계산
+  let ig = tIg.map((p) => [p[0], p[1]]);
+  if (XS) { const Z2 = new Map(tMaj); ig = ig.map(([k, u]) => { const z = Z2.get(k); return z ? [k, Math.round(XS[1](u, z) * 100) / 100] : null; }).filter(Boolean); }
+  else ig = ig.map(([k, u]) => [k, r2(u)]);
   m1 = m1.filter((p) => !closed(p[0]));   // 휴장 중 찍힌 점(금요일 마감 직후 등)은 빼고
   if (m1.length) { const cut = m1[m1.length - 1][0] - 72 * 60; m1 = m1.filter((p) => p[0] >= cut); }
-  const P = patch(m1, bk.map((p) => [p[0], r2(p[1])]), w.map((p) => [p[0], r2(p[1])]));
-  m1 = P.m1;
+  if (ig.length) m1 = patch(m1, ig, [], 1).m1;
+  m1 = patch(m1, bk.map((p) => [p[0], r2(p[1])]), w.map((p) => [p[0], r2(p[1])]), 1).m1;
+  const P = { w: runsOf(m1) };
+  m1 = m1.map((p) => [p[0], p[1]]);
   const bars = new Map();
   b.t.forEach((t, i) => {
     const o = b.o[i], h = b.h[i], l = b.l[i], c = b.c[i];
@@ -176,6 +186,6 @@ async function build(code, env) {
 export const onRequestGet = (ctx) => {
   const c = new URL(ctx.request.url).searchParams.get("c") || "usd";
   if (!CUR[c]) return new Response("Not Found", { status: 404 });
-  return cached(ctx, c === "usd" ? "intraday-v11" : `intraday-v11-${c}`, 60, () => build(c, ctx.env), 600);
+  return cached(ctx, c === "usd" ? "intraday-v12" : `intraday-v12-${c}`, 60, () => build(c, ctx.env), 600);
 };
 export const onRequestOptions = options;

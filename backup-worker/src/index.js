@@ -41,14 +41,30 @@ async function yquote(sym, m) {
   return null;
 }
 
+// TradingView 공개 스캐너 현재가(로그인·특수 헤더 없이 받는 공개 시세): 같은 ICE 시세(FX_IDC)와 다른 회사 시세(IG)·주요 통화(FX:)를 매분 기록.
+// 2026-11-30 월요일 아침 Yahoo·Wise 가 평평할 때 Investing.com 은 매분 움직였음 → 다른 회사 호가로 빈칸을 메우려는 것.
+// 스캐너 값에는 시각이 없어 기록 분 = 받은 분. FX:USDKRW·페퍼스톤 등은 멈춰 있어 쓰지 않는다(2026-11-30 확인).
+const TSYM = ["FX_IDC:USDKRW", "IG:USDKRW", "FX:USDJPY", "FX:EURUSD"];
+async function tvq() {
+  try {
+    const r = await fetch("https://scanner.tradingview.com/forex/scan", {
+      method: "POST", headers: { "user-agent": UA, "content-type": "application/json" }, signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({ symbols: { tickers: TSYM }, columns: ["close"] }),
+    });
+    if (!r.ok) return [];
+    return ((await r.json()).data || []).filter((x) => Number.isFinite(x.d[0]) && x.d[0] > 0).map((x) => [x.s, x.d[0]]);
+  } catch { return []; }
+}
+
 export default {
   async scheduled(event, env) {
     const m = Math.floor((event.scheduledTime || Date.now()) / 60000);
-    const [vals, yq] = await Promise.all([Promise.all(CURS.map(live)), Promise.all(YSYM.map((y) => yquote(y, m)))]);
+    const [vals, yq, tq] = await Promise.all([Promise.all(CURS.map(live)), Promise.all(YSYM.map((y) => yquote(y, m))), tvq()]);
     const st = env.DB.prepare("INSERT OR REPLACE INTO fx_backup (cur, m, v) VALUES (?, ?, ?)");
     const batch = [];
     CURS.forEach((c, i) => { if (vals[i] !== null) batch.push(st.bind(c, m, vals[i])); });
     YSYM.forEach((y, i) => { if (yq[i]) batch.push(st.bind("Y:" + y, yq[i][0], yq[i][1])); });
+    for (const [sym, v] of tq) batch.push(st.bind("T:" + sym, m, v));
     if (m % 60 === 7) batch.push(env.DB.prepare("DELETE FROM fx_backup WHERE m < ?").bind(m - 5 * 1440));
     if (batch.length) await env.DB.batch(batch);
     // 앱 환율 알림(목표 환율·급변·아침 요약) 확인·발송 — 기록이 먼저, 알림 실패는 기록에 영향 없게

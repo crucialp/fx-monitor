@@ -603,7 +603,7 @@ td.corr{font-family:var(--font-num)}
       <p class="spec"><b>하루 = 06:00 ~ 익일 06:00 (1분 단위).</b> 06:00부터 지금까지를 화면 폭 전체에 맞춰 그립니다. 시간이 흐를수록 같은 폭에 더 많은 움직임이 담겨 선의 굴곡이 늘어납니다.</p>
       <div class="nowbox" aria-live="polite"><span class="nlab" id="dnowl">현재 달러/원</span><span class="nval"><span id="dnowv">–</span><span class="nunit">원</span></span><span class="nchg" id="dnowc"></span><span class="ntime" id="dnowt"></span></div>
       <div class="sumrow" id="dsum"></div>
-      <div class="legend" aria-hidden="true"><span><span class="sw line"></span>1분 시세(국제 시세)</span><span><span class="sw evsw"></span>주요 지표·금리 결정(발표 · 예상 · 이전)</span><span id="dfillLg" hidden><span class="sw fill"></span>Yahoo 시세가 끊긴 구간: Wise 시장 환율로 메움</span><span class="muted">시세가 없던 구간은 직선으로 이어 그림 · 연한 가로선은 눈금</span></div>
+      <div class="legend" aria-hidden="true"><span><span class="sw line"></span>1분 시세(국제 시세)</span><span><span class="sw evsw"></span>주요 지표·금리 결정(발표 · 예상 · 이전)</span><span id="dfillLg" hidden><span class="sw fill"></span>Yahoo 시세가 끊긴 구간: 다른 국제 시세(IG·Wise)로 메움</span><span class="muted">시세가 없던 구간은 직선으로 이어 그림 · 연한 가로선은 눈금</span></div>
       <div class="rchart" id="dchart"><div class="msg">장중 데이터를 불러오는 중…</div></div>
       <div class="credit" id="dcredit"></div>
       <div class="evlist" id="devents"></div>
@@ -2172,7 +2172,7 @@ td.corr{font-family:var(--font-num)}
     $("dnowv").textContent=f1(now);
     $("dnowc").innerHTML="06:00 시가 대비 "+chg(open,now);
     $("dnowt").textContent=(stale?"마지막 거래 ":"")+mdhm(endT)+" 기준";
-    $("dcredit").textContent="데이터: Yahoo Finance "+CURS[CUR].y+"(국제 시세"+CURS[CUR].per+") · 1분 단위 · 받은 시각 "+(ID.updated||"").replace("T"," ")+" (약 1~2분 지연)"+(nW?" · Yahoo 시세가 끊기거나 띄엄띄엄 온 구간(새벽·월요일 아침 등, 1분이라도 비면): Wise 시장 중간 환율(1분 자체 기록, 없으면 1시간 간격)을 앞뒤 Yahoo 값에 맞춰 이음(옅은 선)":"")+" · 지표: Nasdaq 경제 캘린더 · 한은·일본은행 결정 시각과 한은 의결문 공개 시각: 언론 첫 속보(네이버 뉴스 입력 시각)";
+    $("dcredit").textContent="데이터: Yahoo Finance "+CURS[CUR].y+"(국제 시세"+CURS[CUR].per+") · 1분 단위 · 받은 시각 "+(ID.updated||"").replace("T"," ")+" (약 1~2분 지연)"+(nW?" · Yahoo 시세가 끊기거나 띄엄띄엄 온 구간(새벽·월요일 아침 등, 1분이라도 비면): Yahoo 현재가 1분 기록(진한 선), 없으면 다른 회사 국제 시세(IG, TradingView)·Wise 시장 중간 환율 1분 기록을 앞뒤 Yahoo 값에 맞춰 이음(옅은 선)":"")+" · 지표: Nasdaq 경제 캘린더 · 한은·일본은행 결정 시각과 한은 의결문 공개 시각: 언론 첫 속보(네이버 뉴스 입력 시각)";
     eventList($("devents"),dayEv,LAY.mode,"이 날의 주요 지표·금리 결정 ("+mdhm(start)+" ~ "+mdhm(start+DAYM)+", 한국 시간 · Nasdaq 캘린더)",dayEv.loading);
   }
 
