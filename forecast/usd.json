@@ -1,0 +1,1248 @@
+{
+ "asof": "2026-11-30",
+ "lede": "공개 출처에서 분기별 수치를 확인한 외국계 5곳과 국내 20곳의 원/달러 전망을 기관당 하나씩 모아 평균을 냈다. 10월 말~11월에 나온 새 전망으로 모두 바꿨고, 4Q26 평균은 외국계 1,335원·국내 1,331원으로 10월 표(1,364·1,366원)보다 30원 안팎 낮아졌다. 이제 최근 매매기준율(1,340원대)과 비슷한 수준에서 2027년 완만한 원화 강세를 그린다. 국내 은행·증권 14곳은 연합인포맥스 월말 설문(11/30·10/30), 증권사 6곳은 2027 연간전망 자체 표다.",
+ "lastFoot": "외국계 3곳(ING·Westpac·OCBC)·국내 7곳 — 월말 설문은 3Q27까지만 묻는다",
+ "inst": [
+  {
+   "n": "ING",
+   "sub": "네덜란드",
+   "g": "f",
+   "pub": "2026-11-12",
+   "basis": "eop",
+   "v": [
+    1325,
+    1325,
+    1300,
+    1300,
+    1275
+   ],
+   "src": [
+    [
+     "ING THINK Forecasts",
+     "https://think.ing.com/forecasts/"
+    ],
+    [
+     "Asia FX Outlook 2027",
+     "https://think.ing.com/articles/asia-fx-outlook-2027-rotation-underway-but-tech-currencies-should-lead/"
+    ]
+   ]
+  },
+  {
+   "n": "MUFG",
+   "sub": "일본",
+   "g": "f",
+   "pub": "2026-11-02",
+   "basis": "eop",
+   "v": [
+    1320,
+    1300,
+    1300,
+    1280,
+    null
+   ],
+   "src": [
+    [
+     "월간 FX 11월호",
+     "https://www.mufgresearch.com/fx/monthly-foreign-exchange-outlook-november-2026/"
+    ]
+   ]
+  },
+  {
+   "n": "UOB",
+   "sub": "싱가포르",
+   "g": "f",
+   "pub": "2026-11-06",
+   "basis": "",
+   "v": [
+    1370,
+    1380,
+    1390,
+    1390,
+    null
+   ],
+   "src": [
+    [
+     "FX·금리 전략 11/6 PDF",
+     "https://www.uobgroup.com/assets/web-resources/research/pdf/FXRM_261106.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "Westpac",
+   "sub": "호주",
+   "g": "f",
+   "pub": "2026-11-13",
+   "basis": "eop",
+   "v": [
+    1340,
+    1335,
+    1330,
+    1325,
+    1320
+   ],
+   "src": [
+    [
+     "Market Outlook 11월 PDF",
+     "https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/2026/11/WestpacMarketOutlookNovember2026.pdf"
+    ],
+    [
+     "페이지",
+     "https://www.westpaciq.com.au/economics/2026/11/westpac-market-outlook-november-2026/"
+    ]
+   ]
+  },
+  {
+   "n": "OCBC",
+   "sub": "싱가포르",
+   "g": "f",
+   "pub": "2026-11-02",
+   "basis": "eop",
+   "note": "연말 값만",
+   "v": [
+    1320,
+    null,
+    null,
+    null,
+    1260
+   ],
+   "src": [
+    [
+     "FXStreet",
+     "https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721"
+    ]
+   ]
+  },
+  {
+   "n": "메리츠증권",
+   "sub": "2027 Outlook #3",
+   "g": "d",
+   "pub": "2026-11-17",
+   "basis": "eop",
+   "v": [
+    1320,
+    1310,
+    1310,
+    1290,
+    1270
+   ],
+   "src": [
+    [
+     "메리츠 PDF",
+     "https://stock.pstatic.net/stock-research/economy/17/20261117_economy_218627000.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "신한투자증권",
+   "sub": "2027 외환시장 전망",
+   "g": "d",
+   "pub": "2026-11-06",
+   "basis": "eop",
+   "v": [
+    1300,
+    1300,
+    1320,
+    1360,
+    1390
+   ],
+   "src": [
+    [
+     "신한투자 PDF",
+     "https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "하나증권",
+   "sub": "2027 환율 전망",
+   "g": "d",
+   "pub": "2026-11-25",
+   "basis": "avg",
+   "v": [
+    null,
+    1330,
+    1360,
+    1375,
+    1365
+   ],
+   "src": [
+    [
+     "하나증권 PDF",
+     "https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "유안타증권",
+   "sub": "2027 경제전망",
+   "g": "d",
+   "pub": "2026-11-02",
+   "basis": "eop",
+   "v": [
+    1325,
+    1335,
+    1330,
+    1315,
+    1300
+   ],
+   "src": [
+    [
+     "유안타 PDF",
+     "https://stock.pstatic.net/stock-research/economy/18/20261102_economy_767549000.pdf"
+    ],
+    [
+     "11/30 주간(유지)",
+     "https://stock.pstatic.net/stock-research/economy/18/20261130_economy_426975000.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "교보증권",
+   "sub": "2027 경제·환율 전망",
+   "g": "d",
+   "pub": "2026-10-27",
+   "basis": "avg",
+   "v": [
+    1340,
+    1310,
+    1280,
+    1310,
+    1340
+   ],
+   "src": [
+    [
+     "교보 PDF",
+     "https://stock.pstatic.net/stock-research/economy/62/20261027_economy_524738000.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "한화투자증권",
+   "sub": "2027 경제·외환시장 전망",
+   "g": "d",
+   "pub": "2026-10-26",
+   "basis": "기간평균",
+   "v": [
+    null,
+    1350,
+    1300,
+    1280,
+    1270
+   ],
+   "src": [
+    [
+     "한화투자 PDF",
+     "https://stock.pstatic.net/stock-research/economy/16/20261026_economy_723377000.pdf"
+    ]
+   ]
+  },
+  {
+   "n": "하나은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1330,
+    1300,
+    1290,
+    1330,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004062"
+    ],
+    [
+     "11월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080005885"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "KB국민은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1330,
+    1350,
+    1340,
+    1310,
+    1280
+   ],
+   "src": [
+    [
+     "12월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004062"
+    ],
+    [
+     "11월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080005885"
+    ],
+    [
+     "11/28 2027 전망",
+     "https://kbthink.com/news-list/view.html?newsId=20261128115648457"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문",
+    "4": "11/28 자체"
+   }
+  },
+  {
+   "n": "신한은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1330,
+    1320,
+    1310,
+    1300,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ],
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "우리은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1360,
+    1350,
+    1360,
+    1360,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ],
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "IBK기업은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1330,
+    1325,
+    1310,
+    1300,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ],
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "KDB산업은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1340,
+    1330,
+    1310,
+    1330,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ],
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "iM뱅크",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    null,
+    1340,
+    1320,
+    1300,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ]
+   ]
+  },
+  {
+   "n": "BNK부산은행",
+   "sub": "은행 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1320,
+    1320,
+    1310,
+    1305,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004062"
+    ],
+    [
+     "11월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080005885"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "KB증권",
+   "sub": "증권 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1330,
+    1300,
+    1280,
+    1260,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ],
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "키움증권",
+   "sub": "증권 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1310,
+    1310,
+    1300,
+    1300,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+    ],
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "대신증권",
+   "sub": "증권 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1330,
+    1330,
+    1300,
+    1310,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004062"
+    ],
+    [
+     "11월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080005885"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "NH투자증권",
+   "sub": "증권 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1350,
+    1340,
+    1320,
+    1350,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004062"
+    ],
+    [
+     "11월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080005885"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "DB증권",
+   "sub": "증권 · 설문",
+   "g": "d",
+   "pub": "2026-11-30",
+   "basis": "",
+   "v": [
+    1334,
+    1335,
+    1330,
+    1321,
+    null
+   ],
+   "src": [
+    [
+     "12월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261130080004062"
+    ],
+    [
+     "11월 설문 ②",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080005885"
+    ]
+   ],
+   "vnote": {
+    "0": "10/30 설문"
+   }
+  },
+  {
+   "n": "NH농협은행",
+   "sub": "은행 · 11월 설문(12월 설문 불참)",
+   "g": "d",
+   "pub": "2026-10-30",
+   "basis": "",
+   "v": [
+    1350,
+    1370,
+    1380,
+    null,
+    null
+   ],
+   "src": [
+    [
+     "11월 설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20261030080006262"
+    ]
+   ]
+  }
+ ],
+ "bloomberg": [
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "aggHead": "블룸버그 원/달러 컨센서스는 터미널 자료라 공개 보고서가 인용할 때만 볼 수 있다. MUFG 월간 FX 11월호부터 블룸버그 컨센서스 행에서 원화가 빠졌고, 10/25 이후 원화 컨센서스를 인용한 공개 자료는 찾지 못했다. 그래서 아래 두 값은 오래된 참고치로만 남기고 차트에서는 내렸다.",
+ "agg": [
+  {
+   "n": "블룸버그 컨센서스",
+   "sub": "MUFG 월간 FX 10월호 인용 · 오래됨(9/30 기준) · 차트에서 내림",
+   "date": "9/30 종가 기준",
+   "v": [
+    1360,
+    1350,
+    1340,
+    1330,
+    null
+   ],
+   "src": [
+    [
+     "MUFG 10월호",
+     "https://mufgresearch.com/fx/monthly-foreign-exchange-outlook-october-2026/"
+    ]
+   ]
+  },
+  {
+   "n": "블룸버그 IB 컨센서스",
+   "sub": "현대경제연구원 경제주평 인용 · 오래됨",
+   "date": "9/11 보고서",
+   "v": [
+    1422,
+    1412,
+    1400,
+    1366,
+    1383
+   ],
+   "src": [
+    [
+     "현대경제연구원 PDF",
+     "https://hri.co.kr/upload/board/1789367708694_26326fd60d32.pdf"
+    ]
+   ]
+  }
+ ],
+ "aggNotes": [
+  "로이터 월간 외환 폴도 10/25 이후 원화 중앙값이 실린 공개 기사를 찾지 못했다. 국내 설문 집계는 <a href=\"#aggregates\">3페이지 기타 집계</a>에 있다."
+ ],
+ "notes": [
+  "<b>10월 표보다 30원 안팎 낮아졌다.</b> 4Q26 평균이 외국계 1,364 → 1,335원, 국내 1,366 → 1,331원. 10월 하순 연저점(1,322.6원)과 11월 1,330~1,358원 흐름이 반영됐다.",
+  "<b>외국계와 국내 평균이 다시 붙었다.</b> 4Q26~3Q27 차이는 4~12원이다. 외국계는 UOB(1,370~1,390원)만 위쪽에 떨어져 있어 평균이 중앙값보다 높다.",
+  "<b>2027년 하반기에서 국내 의견이 갈린다.</b> 3Q27은 KB증권·메리츠(1,260~1,290원)와 하나증권·신한투자(1,360~1,375원)로 벌어진다. 4Q27은 국내 7곳뿐이고 신한투자 1,390원·하나증권 1,365원이 평균을 끌어올린다.",
+  "<b>외국계는 공개 분기표가 적다.</b> 4Q26은 5곳, 1Q27~3Q27은 4곳, 4Q27은 3곳이다. DBS·Scotiabank는 10월 이후 새 표를 찾지 못해 빠졌고, 미·유럽 대형 IB 분기표는 유료라 공개 출처에 없다."
+ ],
+ "now": {
+  "head": "서울외국환중개 매매기준율을 월별로 평균한 값(자체 계산). 11월은 1,330.8원(11/20)~1,357.9원(11/9) 사이에서 움직였고, 한은은 11/26 기준금리를 3.25%로 올렸다.",
+  "up": [
+   "<b>한은 긴축.</b> 11/26 기준금리 3.25%로 인상. 12월 설문 응답 다수가 인상을 원화 지지 요인으로 꼽음(<a href=\"https://kbthink.com/news-list/view.html?newsId=20261130080004479\" target=\"_blank\" rel=\"noopener\">연합인포맥스 설문</a>)",
+   "<b>경상흑자.</b> 메리츠·한화투자 등 연간 전망이 2027년에도 반도체 수출 달러 공급을 전제로 1,270~1,300원대를 그림(<a href=\"https://stock.pstatic.net/stock-research/economy/17/20261117_economy_218627000.pdf\" target=\"_blank\" rel=\"noopener\">메리츠</a> · <a href=\"https://stock.pstatic.net/stock-research/economy/16/20261026_economy_723377000.pdf\" target=\"_blank\" rel=\"noopener\">한화투자</a>)",
+   "<b>외국계 시각.</b> ING는 인상 뒤 '2027년 말 1,275원도 다소 보수적', OCBC는 2027년 말 1,260원(<a href=\"https://www.fxstreet.com/news/korean-won-bank-of-korea-hikes-story-strong-ing-202611262112\" target=\"_blank\" rel=\"noopener\">FXStreet</a> · <a href=\"https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721\" target=\"_blank\" rel=\"noopener\">OCBC</a>)"
+  ],
+  "down": [
+   "<b>자금 흐름.</b> 하나증권 '흑자는 쌓여도 원화를 움직이는 건 자금의 방향' — 해외 투자 흐름으로 3Q27 1,375원(<a href=\"https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf\" target=\"_blank\" rel=\"noopener\">하나증권</a>). 신한투자도 2027년 말 1,390원(<a href=\"https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf\" target=\"_blank\" rel=\"noopener\">신한투자</a>)",
+   "<b>미 금리.</b> UOB는 연준 인상 사이클로 달러 강세를 전제해 1,370~1,390원 경로 유지(<a href=\"https://www.uobgroup.com/assets/web-resources/research/pdf/FXRM_261106.pdf\" target=\"_blank\" rel=\"noopener\">UOB</a>)",
+   "<b>AI 자금 반전 위험.</b> TD증권은 AI 관련 흐름이 뒤집히면 1,400원 쪽 되돌림 가능(<a href=\"https://www.fxstreet.com/news/usd-krw-ai-linked-reversal-toward-1400-td-securities-202611101246\" target=\"_blank\" rel=\"noopener\">FXStreet</a>)"
+  ]
+ },
+ "foreign": {
+  "head": "10/25 이후 분기 경로를 공개한 4곳(ING·MUFG·UOB·Westpac)과 연말 값을 밝힌 OCBC. UOB만 연준 재인상을 전제로 1,370~1,390원 경로이고, 나머지 4곳은 2027년 말 1,260~1,320원의 완만한 원화 강세다.",
+  "foot": [
+   "DBS(10/2)·Scotiabank(10/13)는 이후 새 표를 찾지 못해 평균에서 빠졌다(<a href=\"#excluded\">평균에서 뺀 자료</a>). OCBC 11월 Research Monitor·FX Focus PDF는 접속이 막혀 FXStreet 인용(연말 값)으로 대신했다.",
+   "10/25 이후 공개 출처에서 원화 분기 전망을 찾지 못한 곳: 노무라, BofA, 씨티, HSBC, 스탠다드차타드, 바클리, 나티시스, ANZ, 메이뱅크, SEB, 미즈호, 코메르츠방크(11월 표에 원화 없음). 미·유럽 대형 IB 분기표는 대부분 유료다."
+  ],
+  "viewTitle": "기관별 견해 요약 (분기 수치가 없는 곳 포함)",
+  "views": [
+   {
+    "n": "ING",
+    "sub": "11/26",
+    "dir": "원화 강세",
+    "view": "11/26 한은 인상 뒤 '스토리는 강하다'며 2027년 말 1,275원도 '다소 보수적'이라고 봄. 2027년 아시아 통화는 반도체 등 기술 수출국 통화가 이끈다고 전망",
+    "src": [
+     [
+      "FXStreet",
+      "https://www.fxstreet.com/news/korean-won-bank-of-korea-hikes-story-strong-ing-202611262112"
+     ],
+     [
+      "ING",
+      "https://think.ing.com/articles/asia-fx-outlook-2027-rotation-underway-but-tech-currencies-should-lead/"
+     ]
+    ]
+   },
+   {
+    "n": "MUFG",
+    "sub": "11/2",
+    "dir": "원화 강세",
+    "view": "4Q26을 10월호 1,350원에서 1,320원으로 낮춤. 3Q27 1,280원까지 완만한 강세 경로",
+    "src": [
+     [
+      "MUFG",
+      "https://www.mufgresearch.com/fx/monthly-foreign-exchange-outlook-november-2026/"
+     ]
+    ]
+   },
+   {
+    "n": "UOB",
+    "sub": "11/6",
+    "dir": "소폭 약세",
+    "view": "10월 원화가 아시아 최고 성과(1,334원)였지만 연준 인상 사이클로 달러 강세 전제, 1,370~1,390원 경로 유지",
+    "src": [
+     [
+      "UOB",
+      "https://www.uobgroup.com/assets/web-resources/research/pdf/FXRM_261106.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "Westpac",
+    "sub": "11/13",
+    "dir": "완만한 강세",
+    "view": "분기마다 5원씩 내려 2028년 말 1,300원. 10월호와 같은 경로",
+    "src": [
+     [
+      "Westpac",
+      "https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/2026/11/WestpacMarketOutlookNovember2026.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "OCBC",
+    "sub": "11/2",
+    "dir": "완만한 강세",
+    "view": "2026년 말 1,320원, 2027년 말 1,260원. 강세가 직선으로 오지는 않고 양방향 위험이 있다고 봄",
+    "src": [
+     [
+      "FXStreet",
+      "https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721"
+     ]
+    ]
+   },
+   {
+    "n": "크레디아그리콜",
+    "sub": "10/30",
+    "dir": "원화 강세",
+    "view": "기사 제목 '2027년 1,270원'(검색 요약상 2026년 12월 1,320원). 본문이 열리지 않아 평균에는 안 넣음",
+    "src": [
+     [
+      "exchangerates.org.uk",
+      "https://www.exchangerates.org.uk/news/47615/2026-10-30-korean-won-credit-agricole-sees-usd-krw-at-1-270-in-2027.html"
+     ]
+    ]
+   },
+   {
+    "n": "코메르츠방크",
+    "sub": "11/27",
+    "dir": "강세 지지",
+    "view": "펀더멘털이 원화를 받친다. 단기 1,320~1,370원 범위, 분기 수치 없음",
+    "src": [
+     [
+      "FXStreet",
+      "https://www.fxstreet.com/news/south-korean-won-fundamental-support-against-us-dollar-commerzbank-202611271841"
+     ]
+    ]
+   },
+   {
+    "n": "TD증권",
+    "sub": "11/10",
+    "dir": "되돌림 위험",
+    "view": "AI 관련 자금 흐름이 뒤집히면 1,400원 쪽 되돌림 가능. 10/21 공식 전망은 연말 1,375원·1Q27 1,400원",
+    "src": [
+     [
+      "FXStreet 11/10",
+      "https://www.fxstreet.com/news/usd-krw-ai-linked-reversal-toward-1400-td-securities-202611101246"
+     ],
+     [
+      "10/21",
+      "https://www.fxstreet.com/news/south-korean-won-losses-risks-building-toward-1400-against-us-dollar-td-securities-202610212112"
+     ]
+    ]
+   },
+   {
+    "n": "골드만삭스",
+    "sub": "10/16",
+    "dir": "원화 강세",
+    "view": "'중기적으로 1,300 아래'. 한은이 1,250~1,300 부근에서 보유액을 쌓으면 추가 강세가 제한될 수 있음. 분기 수치 미공개",
+    "src": [
+     [
+      "Investing.com",
+      "https://www.investing.com/news/forex-news/usdkrw-goldman-sachs-sees-korean-won-strengthening-93CH-4953507"
+     ]
+    ]
+   },
+   {
+    "n": "씨티",
+    "sub": "10/1",
+    "dir": "원화 강세",
+    "view": "장기 전망 1,400 → 1,250 하향. 2026~28년 경상흑자 GDP 대비 22.2% 추정",
+    "src": [
+     [
+      "이투데이",
+      "https://www.etoday.co.kr/news/view/2631681"
+     ]
+    ]
+   }
+  ]
+ },
+ "domestic": {
+  "head": "은행 9곳과 증권 5곳은 연합인포맥스 월말 설문(1Q27~3Q27은 11/30 12월 설문, 4Q26은 10/30 11월 설문), 증권사 6곳은 2027 연간전망 자체 표다. 1Q27은 1,300~1,370원에 몰려 있고 3Q27부터 KB증권·메리츠(1,260~1,290원)와 하나증권·신한투자(1,360~1,375원)로 벌어진다.",
+  "foot": [
+   "설문 ①·② = 연합인포맥스 \"[표] 12월 및 중장기 달러-원 전망\"(11/30, 13곳: 1Q27~3Q27)과 \"[표] 11월 …\"(10/30, 13곳: 4Q26~2Q27)의 KB Think 재게재본. 12월 설문은 4Q26을 묻지 않아 4Q26 칸은 같은 기관의 10/30 설문 값이다. 설문은 분기말·평균 기준을 밝히지 않는다."
+  ],
+  "viewTitle": "기관별 견해 요약 (분기 수치가 없는 곳 포함)",
+  "views": [
+   {
+    "n": "메리츠증권",
+    "sub": "11/17",
+    "dir": "강세 지속",
+    "view": "분기말 4Q26 1,320원 → 4Q27 1,270원, 2028년 말 1,250원. 2027년 연평균 1,300원",
+    "src": [
+     [
+      "메리츠 PDF",
+      "https://stock.pstatic.net/stock-research/economy/17/20261117_economy_218627000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "신한투자증권",
+    "sub": "11/6",
+    "dir": "하반기 반등",
+    "view": "'금리차에서 AI 자금 흐름으로'. 1Q27까지 1,300원, 이후 해외 투자 자금 흐름으로 2027년 말 1,390원",
+    "src": [
+     [
+      "신한투자 PDF",
+      "https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "하나증권",
+    "sub": "11/25",
+    "dir": "상저하고",
+    "view": "'흑자는 쌓여도 원화를 움직이는 건 자금의 방향'. 분기평균 1Q27 1,330원 → 3Q27 1,375원, 2027년 평균 1,358원",
+    "src": [
+     [
+      "하나증권 PDF",
+      "https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "유안타증권",
+    "sub": "11/2",
+    "dir": "완만한 강세",
+    "view": "9/28 기본 시나리오(2Q27 1,452원)에서 크게 낮춤. 2026년 말 1,325원, 2027년 말 1,300원을 11/30 주간에서도 유지",
+    "src": [
+     [
+      "유안타 PDF",
+      "https://stock.pstatic.net/stock-research/economy/18/20261102_economy_767549000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "교보증권",
+    "sub": "10/27",
+    "dir": "U자형",
+    "view": "분기평균 2Q27 1,280원 저점 뒤 4Q27 1,340원으로 반등. 2027년 평균 1,310원",
+    "src": [
+     [
+      "교보 PDF",
+      "https://stock.pstatic.net/stock-research/economy/62/20261027_economy_524738000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "한화투자증권",
+    "sub": "10/26",
+    "dir": "강한 원화 강세",
+    "view": "반도체 기업 달러 공급. 1Q27 1,350원 → 4Q27 1,270원, 밴드 1,250~1,400원",
+    "src": [
+     [
+      "한화투자 PDF",
+      "https://stock.pstatic.net/stock-research/economy/16/20261026_economy_723377000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "키움증권",
+    "sub": "10/28 자체 / 11/30 설문",
+    "dir": "엇갈림",
+    "view": "10/28 연간전망은 2027년 1,310 → 1,400원 상승 경로, 11/30 설문 응답은 1,300~1,310원 횡보. 평균에는 더 늦은 설문 값",
+    "src": [
+     [
+      "키움 PDF",
+      "https://stock.pstatic.net/stock-research/invest/39/20261028_invest_421736000.pdf"
+     ],
+     [
+      "12월 설문 ①",
+      "https://kbthink.com/news-list/view.html?newsId=20261130080004479"
+     ]
+    ]
+   },
+   {
+    "n": "대신증권",
+    "sub": "11/24",
+    "dir": "완만한 하락",
+    "view": "주간 전망표 분기말 1,340 → 1,320 → 1,300 → 1,320원. 11/30 설문 응답과 비슷",
+    "src": [
+     [
+      "대신 PDF",
+      "https://stock.pstatic.net/stock-research/invest/15/20261124_invest_79939000.pdf"
+     ]
+    ]
+   },
+   {
+    "n": "KB국민은행",
+    "sub": "11/28",
+    "dir": "완만한 하락",
+    "view": "2027년 분기평균 1,350 → 1,280원, 연평균 1,320원, 범위 1,270~1,380원",
+    "src": [
+     [
+      "KB Think",
+      "https://kbthink.com/news-list/view.html?newsId=20261128115648457"
+     ]
+    ]
+   },
+   {
+    "n": "우리은행",
+    "sub": "11/16 세미나",
+    "dir": "상승 경로",
+    "view": "세미나 발표는 분기평균 1Q27 1,390원 → 4Q27 1,460원(범위 1,340~1,540원). 11/30 설문 응답(1,350~1,360원)과 차이가 커 평균에는 더 늦은 설문 값",
+    "src": [
+     [
+      "한국경제",
+      "https://www.hankyung.com/article/2026111601641"
+     ]
+    ]
+   },
+   {
+    "n": "한국투자증권",
+    "sub": "11/12",
+    "dir": "완만한 강세",
+    "view": "2027년 연평균 1,320원, 일별 적정 범위 1,210~1,410원. 3·4분기 전망 하향 가능성 언급. 분기 수치 없음",
+    "src": [
+     [
+      "비즈니스포스트",
+      "https://www.businesspost.co.kr/BP?command=article_view&num=452725"
+     ],
+     [
+      "아시아경제",
+      "https://view.asiae.co.kr/article/2026111211223002470"
+     ]
+    ]
+   },
+   {
+    "n": "한국경제연구원",
+    "sub": "11/5",
+    "dir": "횡보",
+    "view": "분기평균 범위 4Q26 1,330~1,370원, 1Q27 1,340~1,380원, 2Q27 1,335~1,375원(범위라 평균 제외)",
+    "src": [
+     [
+      "KDI 경제정보센터",
+      "https://eiec.kdi.re.kr/policy/domesticView.do?ac=0000208042"
+     ]
+    ]
+   },
+   {
+    "n": "유진투자증권",
+    "sub": "10/22",
+    "dir": "범위",
+    "view": "연저점 경신 뒤 2027년 범위 1,250~1,420원",
+    "src": [
+     [
+      "유진 PDF",
+      "https://stock.pstatic.net/stock-research/debenture/63/20261022_debenture_249836000.pdf"
+     ]
+    ]
+   }
+  ],
+  "viewFoot": [
+   "2026-11-30 현재 2027년 원/달러 분기 수치를 공개 출처에서 찾지 못한 곳: 삼성·미래에셋·KB·NH투자증권 자체 보고서(네이버 리서치에 올리지 않음), 한국금융연구원, 산업연구원, LG경영연구원, 현대경제연구원, 수은 해외경제연구소, 하나금융연구소, 우리금융경영연구소. IBK투자·SK증권은 수치 없는 방향·밴드만 냈다."
+  ]
+ },
+ "aggregatesHtml": "      <div class=\"card agg\">\n        <div class=\"h\">\n          <span class=\"t\">연합인포맥스 월간 설문 집계</span>\n          <span class=\"s\">은행·증권 13곳 · <a href=\"https://kbthink.com/news-list/view.html?newsId=20261130080004941\" target=\"_blank\" rel=\"noopener\">12월 설문 (11/30)</a> · <a href=\"https://kbthink.com/news-list/view.html?newsId=20261030080005473\" target=\"_blank\" rel=\"noopener\">11월 설문 (10/30)</a></span>\n        </div>\n        <table>\n          <thead><tr><th>항목</th><th class=\"n\">저점 평균</th><th class=\"n\">고점 평균</th></tr></thead>\n          <tbody>\n            <tr><td>12월 전망 (11/30 조사)</td><td class=\"n\">1,311.23</td><td class=\"n\">1,365.23</td></tr>\n            <tr><td>11월 전망 (10/30 조사)</td><td class=\"n\">1,302.38</td><td class=\"n\">1,361.31</td></tr>\n            <tr><td>11월 실제 매매기준율 (1~26일)</td><td class=\"n\">1,330.8</td><td class=\"n\">1,357.9</td></tr>\n          </tbody>\n        </table>\n        <p class=\"note\">월간 범위 전망이다. 11월 실제 움직임은 설문 범위 안에 들어갔다. 같은 설문의 기관별 분기 수치는 <a href=\"#domestic\">국내 기관 표</a>에 있다.</p>\n      </div>\n\n      <div class=\"card agg\">\n        <div class=\"h\">\n          <span class=\"t\">2027년 연평균 전망 (국내)</span>\n          <span class=\"s\">10/26~11/28 발표 · 연간 평균이라 분기 평균에는 넣지 않음</span>\n        </div>\n        <table>\n          <thead><tr><th>기관</th><th class=\"n\">2027 평균</th></tr></thead>\n          <tbody>\n            <tr><td>하나증권</td><td class=\"n\">1,358</td></tr>\n            <tr><td>키움증권 (10/28 자체)</td><td class=\"n\">1,355</td></tr>\n            <tr><td>신한투자증권</td><td class=\"n\">1,330</td></tr>\n            <tr><td>유안타증권 · 한국투자증권 · KB국민은행</td><td class=\"n\">1,320</td></tr>\n            <tr><td>교보증권</td><td class=\"n\">1,310</td></tr>\n            <tr><td>메리츠증권 · 한화투자증권</td><td class=\"n\">1,300</td></tr>\n          </tbody>\n        </table>\n        <p class=\"note\">2026년 평균 전망은 대부분 1,427~1,432원이다(상반기 고점 반영). 2027년은 9곳 모두 1,300~1,358원.</p>\n      </div>",
+ "aggregatesNotes": [
+  "한경 외환전문가 설문(9/16)·로이터 포지션 폴(10/1)·국제금융센터 IB 12곳 평균(2025-12) 같은 예전 집계는 오래돼 내렸다. FocusEconomics·Consensus Economics 원화 수치는 페이지 접근이 막혀 확인하지 못했다."
+ ],
+ "excluded": [
+  {
+   "g": "f",
+   "n": "ING (10월 표)",
+   "pub": "2026-10-15",
+   "val": "1,375 / 1,350 / 1,325 / 1,300 / 1,275",
+   "why": "11/12 표로 대체",
+   "src": [
+    [
+     "ING",
+     "https://think.ing.com/articles/asia-fx-talking-october-2026/"
+    ]
+   ]
+  },
+  {
+   "g": "f",
+   "n": "MUFG (10월호)",
+   "pub": "2026-10-02",
+   "val": "1,350 / 1,330 / 1,315 / 1,300",
+   "why": "11월호로 대체",
+   "src": [
+    [
+     "MUFG",
+     "https://mufgresearch.com/fx/monthly-foreign-exchange-outlook-october-2026/"
+    ]
+   ]
+  },
+  {
+   "g": "f",
+   "n": "OCBC (10월 경로)",
+   "pub": "2026-10-01",
+   "val": "1,360 / 1,340 / 1,320 / 1,300 / 1,290",
+   "why": "11/2 연말 값(1,320·1,260)으로 대체",
+   "src": [
+    [
+     "OCBC PDF",
+     "https://www.ocbc.com/iwov-resources/sg/ocbc/gbc/pdf/Research%20Monitor/Research%20Monitor%20%281Oct%2026%29.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "f",
+   "n": "DBS",
+   "pub": "2026-10-02",
+   "val": "1,400 / 1,410 / 1,420 / 1,425 / 1,435",
+   "why": "36일 넘음, 이후 새 표 못 찾음",
+   "src": [
+    [
+     "DBS PDF",
+     "https://www.dbs.com/insightsdirect/api/s3/dbs-buffer/article_attachment/20261002/10-27-58_261002_insights_week_ahead.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "f",
+   "n": "Scotiabank",
+   "pub": "2026-10-13",
+   "val": "1,350 / 1,375 / 1,360 / 1,358 / 1,357",
+   "why": "36일 넘음, 이후 새 표 못 찾음",
+   "src": [
+    [
+     "Scotiabank PDF",
+     "https://www.scotiabank.com/content/dam/scotiabank/sub-brands/scotiabank-economics/english/documents/forecast-tables/forecast20261013.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "f",
+   "n": "TD증권",
+   "pub": "2026-10-21",
+   "val": "연말 1,375 / 1Q27 1,400",
+   "why": "36일 넘음",
+   "src": [
+    [
+     "FXStreet",
+     "https://www.fxstreet.com/news/south-korean-won-losses-risks-building-toward-1400-against-us-dollar-td-securities-202610212112"
+    ]
+   ]
+  },
+  {
+   "g": "f",
+   "n": "크레디아그리콜",
+   "pub": "2026-10-30",
+   "val": "2026년 12월 1,320 / 2027년 12월 1,270",
+   "why": "본문 열리지 않아 원문 수치 미확인",
+   "src": [
+    [
+     "exchangerates.org.uk",
+     "https://www.exchangerates.org.uk/news/47615/2026-10-30-korean-won-credit-agricole-sees-usd-krw-at-1-270-in-2027.html"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "연합인포맥스 10월 설문 13곳",
+   "pub": "2026-09-30",
+   "val": "4Q26 1,340~1,400",
+   "why": "10/30·11/30 설문으로 대체",
+   "src": [
+    [
+     "설문 ①",
+     "https://kbthink.com/news-list/view.html?newsId=20260930080004214"
+    ],
+    [
+     "②",
+     "https://kbthink.com/news-list/view.html?newsId=20260930080003794"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "키움증권 (자체 연간전망)",
+   "pub": "2026-10-28",
+   "val": "1,330 / 1,310 / 1,340 / 1,370 / 1,400",
+   "why": "같은 기관 11/30 설문이 더 최근",
+   "src": [
+    [
+     "키움 PDF",
+     "https://stock.pstatic.net/stock-research/invest/39/20261028_invest_421736000.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "대신증권 (주간 전망표)",
+   "pub": "2026-11-24",
+   "val": "1,340 / 1,320 / 1,300 / 1,320 (분기말)",
+   "why": "같은 기관 11/30 설문이 더 최근",
+   "src": [
+    [
+     "대신 PDF",
+     "https://stock.pstatic.net/stock-research/invest/15/20261124_invest_79939000.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "우리은행 (세미나)",
+   "pub": "2026-11-16",
+   "val": "1Q27 1,390 / 4Q27 1,460 (분기평균)",
+   "why": "같은 기관 11/30 설문이 더 최근",
+   "src": [
+    [
+     "한국경제",
+     "https://www.hankyung.com/article/2026111601641"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "메리츠 / 신한투자 (평균 경로)",
+   "pub": "11/17 · 11/6",
+   "val": "1,336~1,280 / 1,310~1,370",
+   "why": "같은 표의 분기말 값을 씀",
+   "src": [
+    [
+     "메리츠",
+     "https://stock.pstatic.net/stock-research/economy/17/20261117_economy_218627000.pdf"
+    ],
+    [
+     "신한투자",
+     "https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "한국경제연구원",
+   "pub": "2026-11-05",
+   "val": "4Q26 1,330~1,370 / 1Q27 1,340~1,380 / 2Q27 1,335~1,375",
+   "why": "범위",
+   "src": [
+    [
+     "KDI",
+     "https://eiec.kdi.re.kr/policy/domesticView.do?ac=0000208042"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "한국투자증권",
+   "pub": "2026-11-12",
+   "val": "2027 연평균 1,320",
+   "why": "연간 평균 (10/8 4Q26 1,350도 36일 넘음)",
+   "src": [
+    [
+     "비즈니스포스트",
+     "https://www.businesspost.co.kr/BP?command=article_view&num=452725"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "유진투자증권",
+   "pub": "2026-10-22",
+   "val": "2027년 1,250~1,420",
+   "why": "범위",
+   "src": [
+    [
+     "유진 PDF",
+     "https://stock.pstatic.net/stock-research/debenture/63/20261022_debenture_249836000.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "유안타 (9/28) · iM증권 (10/6) · 한화 (10/19)",
+   "pub": "9/28~10/19",
+   "val": "4Q27 1,387 / 1,290 / 1,270",
+   "why": "유안타·한화는 새 보고서로 대체, iM은 36일 넘음",
+   "src": [
+    [
+     "유안타",
+     "https://stock.pstatic.net/stock-research/economy/18/20260928_economy_726625000.pdf"
+    ],
+    [
+     "iM",
+     "https://stock.pstatic.net/stock-research/economy/61/20261006_economy_190402000.pdf"
+    ]
+   ]
+  },
+  {
+   "g": "d",
+   "n": "대신 (10/19) · IBK투자 (10/2)",
+   "pub": "10/2~10/19",
+   "val": "4Q26 1,350 / 1,400 전후",
+   "why": "36일 넘음",
+   "src": [
+    [
+     "대신",
+     "https://stock.pstatic.net/stock-research/invest/15/20261020_invest_344060000.pdf"
+    ],
+    [
+     "IBK",
+     "https://consensus.hankyung.com/analysis/downpdf?report_idx=652679"
+    ]
+   ]
+  }
+ ],
+ "method": [
+  "<b>분기 수치만.</b> 연간·반기 평균, 범위, 방향성 의견은 평균에서 빼고 견해 표·기타 집계에만 적었다. 연말 값(OCBC)은 그 분기(4Q26·4Q27)의 분기말 값으로 넣었다.",
+  "<b>설문 4Q26.</b> 연합인포맥스 12월 설문은 4Q26을 묻지 않아, 설문 기관의 4Q26은 같은 기관의 10/30 설문 값을 쓴다. KB국민은행 4Q27은 11/28 자체 전망 값이다.",
+  "<b>집계치 분리.</b> 블룸버그·로이터 집계는 개별 응답을 이미 포함하므로 따로 표기했다.",
+  "<b>기준이 섞여 있다.</b> ING·MUFG·Westpac·OCBC·메리츠·신한투자·유안타는 분기말, 하나증권·교보·한화는 분기평균, 연합인포맥스 설문·UOB는 기준 미표기다.",
+  "<b>외국계 표본 편중.</b> 분기 경로는 리서치를 공개하는 아시아·호주·유럽 은행 5곳이다. \"월가 컨센서스\"가 아니다."
+ ],
+ "next": [
+  "<b>12월 초</b> 외국계 월간 표 갱신: MUFG 12월호, UOB 12월 FX 전략, Westpac 12월호, ING 표.",
+  "<b>12/9~10 FOMC 뒤</b> 외국계 수정 가능성. 금리 모니터 일정표 기준.",
+  "<b>12월 중순</b> 모건스탠리 연간 전망(작년 12/1), 무역협회, LG경영연구원(작년 12/22), 산업연구원.",
+  "<b>12/30 전후</b> 연합인포맥스 1월 설문(1Q27 이후 분기).",
+  "<b>12월 말</b> 수출입은행 해외경제연구소(작년 12/31), 블룸버그 12개월 집계 기사(작년 12월 말 Korea Herald)."
+ ]
+}
