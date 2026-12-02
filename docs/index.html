@@ -2817,7 +2817,7 @@ td.corr{font-family:var(--font-num)}
    새 업데이트를 알리려면 WN 맨 앞에 항목을 하나 더하면 된다. */
 (function(){
   var WN=[
-    {id:"2026-12-02-ust-move",date:"2026.12.02",title:"미국채 10년 전망은 금리 모니터로 옮겼습니다",sub:"환율 전망(2페이지)에는 환율만 남기고, 미국채 10년 기관 전망은 금리 모니터의 '금리 전망' 화면에서 봅니다.",
+    {id:"2026-12-02-ust-move",date:"2026.12.02",pop:false,title:"미국채 10년 전망은 금리 모니터로 옮겼습니다",sub:"환율 전망(2페이지)에는 환율만 남기고, 미국채 10년 기관 전망은 금리 모니터의 '금리 전망' 화면에서 봅니다.",
      items:["<b>금리 모니터 › 금리 전망</b> — 미국채 10년 표가 기관 14곳의 4Q26~4Q27 분기 경로(외국계·국내·설문)와 중앙값으로 바뀜",
             "<b>2페이지</b> — 달러/원·달러/엔·유로/달러만"],
      go:{href:"/rates/#forecast",text:"금리 전망 열기"}},
@@ -2882,7 +2882,8 @@ td.corr{font-family:var(--font-num)}
   var hidden=!!(hide&&hide.id===cur.id&&hide.day===today());
   var fresh=(Date.parse(today())-Date.parse(cur.date.replace(/\./g,"-")))/864e5<DAYS;
   /* 비교 차트 공유 링크(?cmp=)로 들어온 사람은 이미 그 기능을 쓰는 중이라 띄우지 않는다 */
-  if(!hidden&&fresh&&!/[?&]cmp=/.test(location.search))setTimeout(open,700);
+  /* pop:false = 내역에만 남기고 자동으로 띄우지 않는 작은 변경(사용자: "쓸데없는 업데이트내역까지 팝업으로 띄울 필요 없어") */
+  if(cur.pop!==false&&!hidden&&fresh&&!/[?&]cmp=/.test(location.search))setTimeout(open,700);
 })();
 </script>
 <!--/whatsnew-->
