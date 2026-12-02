@@ -3,8 +3,8 @@
 // 장중 시세·브리핑·뉴스는 원래 열 때마다 1~2분 캐시로 새로 받으므로 따로 할 일이 없다.
 // 연타 방지: 누구든 한 번 누르면 10분 동안 다시 못 누른다(KV upd-last). ECOS 호출 제한(3분 300회) 보호도 겸함.
 // 기관 전망 리서치(2026-12-02 사용자 결정 "관리자만 누르고 승인 후 반영"): 관리자 쿠키가 있을 때만
-//   POST ?job=research → fx-monitor research.yml(Claude 무인 리서치) → research/ 브랜치 풀 리퀘스트(초안)
-//   POST ?job=approve&n=번호 / ?job=reject&n=번호 → 초안 합치기(main 반영) / 닫기. 하루 3회 실행 제한(KV rsch-날짜).
+//   POST ?job=research → fx-monitor research.yml(Claude 무인 리서치) → research/날짜 브랜치(초안, 요약은 커밋 메시지)
+//   POST ?job=approve&n=브랜치 / ?job=reject&n=브랜치 → 초안 합치기(main 반영) / 닫기. 하루 3회 실행 제한(KV rsch-날짜).
 import { isAdmin } from "../../lib/auth.js";
 import { json, kstNow, options } from "../../lib/common.js";
 
@@ -51,8 +51,8 @@ async function adminJob(ctx, job) {
   }
   if (job === "approve" || job === "reject") {
     const n = new URL(request.url).searchParams.get("n");
-    if (!/^\d+$/.test(n || "")) return json({ ok: false, error: "n" }, 400);
-    const r = await env.RATEW.decide(+n, job === "approve");
+    if (!/^research\/[\w-]+$/.test(n || "")) return json({ ok: false, error: "n" }, 400);
+    const r = await env.RATEW.decide(n, job === "approve");
     return json(r, r.ok ? 200 : 502);
   }
   return json({ ok: false, error: "job" }, 400);

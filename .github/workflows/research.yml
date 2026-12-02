@@ -3,13 +3,13 @@ name: research
 # 원/달러 기관 전망 리서치(2026-12-02 사용자 결정: "관리자만 누르고 승인 후 반영").
 # 사이트 관리자만 누를 수 있는 '전망 리서치' 버튼 → /api/update(job=research) → 금리 모니터 Worker 가 이 작업을 실행.
 # Claude Code(구독 토큰 CLAUDE_CODE_OAUTH_TOKEN)가 .github/research/PROMPT.md 대로 forecast/usd.json 을 고치고,
-# 결과는 research/날짜 브랜치의 풀 리퀘스트가 된다. main 에는 관리자가 사이트에서 '승인'해야 합쳐진다.
+# 결과는 research/날짜 브랜치(초안)로만 올라가고 요약은 그 커밋 메시지에 담긴다. main 에는 관리자가 사이트에서
+# '승인'해야 금리 모니터 Worker 가 합친다(저장소의 'Actions 가 PR 생성' 설정은 켜지 않음).
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: research
@@ -53,19 +53,18 @@ jobs:
           PYTHONIOENCODING=utf-8 python scripts/forecast_check.py | tee check.txt
           grep -q "모든 수치 일치" check.txt
 
-      - name: 풀 리퀘스트(승인 대기)
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: 초안 브랜치(승인 대기)
         run: |
-          [ -f research_summary.md ] || echo "요약 없음 — 로그를 확인하세요." > research_summary.md
+          [ -f research_summary.md ] || echo "요약 없음 — 실행 기록을 확인하세요." > research_summary.md
+          cat research_summary.md >> "$GITHUB_STEP_SUMMARY"
           if git diff --quiet -- forecast/usd.json; then
-            echo "전망 변동 없음"; cat research_summary.md; exit 0
+            echo "전망 변동 없음"; exit 0
           fi
           b="research/$(TZ=Asia/Seoul date +%Y%m%d-%H%M)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$b"
           git add forecast/usd.json docs/index.html
-          git commit -m "전망 리서치 초안 $(TZ=Asia/Seoul date +%m/%d) (승인 대기)"
+          { echo "전망 리서치 초안 $(TZ=Asia/Seoul date +%m/%d) (승인 대기)"; echo; cat research_summary.md; } > msg.txt
+          git commit -F msg.txt
           git push origin "$b"
-          gh pr create --base main --head "$b" --title "전망 리서치 초안 $(TZ=Asia/Seoul date +%m/%d)" --body-file research_summary.md
