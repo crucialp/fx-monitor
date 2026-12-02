@@ -13,6 +13,9 @@ export const onRequestGet = async (ctx) => {
   if (!(await isAdmin(ctx))) return json({ admin: false });
   let research;
   try { research = await ctx.env.RATEW.researchStatus(); } catch (e) { research = { error: String(e).slice(0, 120) }; }
+  // 화면에 GitHub 주소를 내보내지 않는다(사용자 요청: 조회 사이트에서 GitHub 연결 숨김)
+  if (research.run) delete research.run.url;
+  if (research.pr) delete research.pr.files;
   return json({ admin: true, research });
 };
 

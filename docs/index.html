@@ -2317,10 +2317,10 @@ td.corr{font-family:var(--font-num)}
     var running=run&&run.status!=="completed";
     h+='<div class="row"><b>관리자 · 기관 전망 자동 리서치</b><span class="muted">평일 09·13·18시 (진행 중이거나 승인 대기 초안이 있으면 건너뜀)</span></div>';
     if(running)h+='<div class="muted">지금 진행 중 ('+upHM(Date.parse(run.created))+' 시작, 보통 10~30분)</div>';
-    else if(run&&!pr)h+='<div class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료 (승인 대기 초안 없음 = 전망 변동 없음 또는 이미 처리함)":"실패")+' · <a href="'+esc(run.url)+'" target="_blank" rel="noopener">실행 기록</a></div>';
+    else if(run&&!pr)h+='<div class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료 (승인 대기 초안 없음 = 전망 변동 없음 또는 이미 처리함)":"실패")+'</div>';
     else if(!run)h+='<div class="muted">아직 실행된 적 없음 (GitHub 에 Claude 토큰을 등록하면 다음 예약 시각부터 실행)</div>';
     if(pr){
-      h+='<div><b>승인 대기 초안</b> — '+esc(pr.title)+' · <a href="'+esc(pr.files)+'" target="_blank" rel="noopener">바뀐 내용 보기</a></div>'+
+      h+='<div><b>승인 대기 초안</b> — '+esc(pr.title)+'</div>'+
         '<p class="sum">'+upLink(pr.body||"(요약 없음)")+'</p>'+
         '<div class="row"><button type="button" class="go" data-ra="approve" data-n="'+esc(pr.n)+'">승인하고 반영</button><button type="button" data-ra="reject" data-n="'+esc(pr.n)+'">거절</button><span class="muted">승인하면 3~5분 뒤 2·3페이지에 반영됩니다</span></div>';
     }
