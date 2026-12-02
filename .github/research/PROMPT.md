@@ -16,7 +16,8 @@
    - 국내 설문: 연합인포맥스 월례 "[표] N월 및 중장기 달러-원 전망" (KB Think kbthink.com 재게재). 매달 마지막 영업일 게재. 그 달 것이 나왔으면 반드시 반영.
    - 외국계 공개 리서치: ING THINK forecasts, MUFG Monthly FX Outlook, UOB FX_Int_Rate.pdf, OCBC, DBS, Westpac Market Outlook, Scotiabank forecast tables 등 새로 공개된 원화 분기 전망.
    - 국내 증권사·연구기관: 네이버 리서치 `https://stock.naver.com/api/stockSecurity/researches/v2/economy`(invest·debenture·market 도) 의 PDF. 11~12월에는 2027 연간 전망.
-   - 새 자료가 하나도 없으면 usd.json 을 고치지 말고 요약에 "전망 변동 없음"이라고만 쓴다.
+   - **검색 결과 목록만 보고 끝내지 말고, 각 묶음마다 원문을 실제로 연다**(WebFetch 로 네이버 리서치 JSON → 새 보고서의 PDF 주소, MUFG·UOB 등 PDF·웹 표). 열어 본 주소와 결과(새 자료 있음/없음/열리지 않음)를 요약의 '확인한 출처'에 하나씩 적는다.
+   - 새 자료가 하나도 없으면 usd.json 을 고치지 말고 요약에 "전망 변동 없음"과 확인한 출처 목록을 쓴다.
 3. 평균 규칙:
    - 기관당 최신 분기 경로 한 세트. 같은 기관의 설문 응답보다 자체 보고서가 늦으면 자체 보고서.
    - 새 기준일(`asof`, 오늘 한국 날짜)로부터 36일 이내 발표분만 평균(빌드가 자동으로 뺀다).
