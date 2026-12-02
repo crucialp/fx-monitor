@@ -483,7 +483,7 @@ td.corr{font-family:var(--font-num)}
       </div>
     </div>
     <div class="updconfirm" id="updConfirm" hidden>
-      <p><b>기관 전망·블룸버그 컨센서스를 새로 조사해 반영합니다.</b> 하루에 한 번만 실행되며, 누르면 오늘은 다른 사람도 다시 누를 수 없습니다. 반영까지 10~30분 걸립니다. 시세와 뉴스는 누르지 않아도 자동으로 갱신됩니다.</p>
+      <p><b>환율 매매기준율과 금리(국고채·기준금리·미국채 등) 자료를 지금 새로 받아 옵니다.</b> 1~2분 걸리고, 화면 반영까지 몇 분 더 걸릴 수 있습니다. 누르면 10분 동안은 다른 사람도 다시 누를 수 없습니다. 장중 시세·브리핑·뉴스는 누르지 않아도 열 때마다 새로 받습니다.</p>
       <div class="row"><button type="button" class="go" id="updGo">실행</button><button type="button" id="updCancel">취소</button></div>
     </div>
   </header>
@@ -2305,36 +2305,40 @@ td.corr{font-family:var(--font-num)}
   setInterval(function(){if(!document.hidden&&!$("p4").hidden)loadNews()},60000);
   setTimeout(function(){if(!NEWS)loadNews()},2500);  /* 4페이지를 열기 전에 미리 받아 둔다(안 읽은 기사 수 표시) */
 
-  /* ---------- 상단 '업데이트' 버튼: 하루 한 번, 누르면 그날은 모두 잠김 ---------- */
-  var UPD=null;
-  function kToday(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+  /* ---------- 상단 '업데이트' 버튼: 환율(매매기준율)·금리 수집 작업을 지금 실행(/api/update). 누구든 누르면 10분간 잠김 ---------- */
+  var UPT=null, UPAT=0;
+  function upHM(ms){var d=new Date(ms+9*3600e3);return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
+  function upJob(r){ /* 누른 뒤(1분 여유) 시작된 실행만 이번 것으로 본다 */
+    if(!r||!UPAT||Date.parse(r.created)<UPAT-60e3)return "wait";
+    return r.status!=="completed"?"run":r.conclusion==="success"?"done":"fail"}
   function showUpd(j){
-    UPD=j; var b=$("updBtn"), m=$("updMsg"), t=j.today||kToday(), st=j.status||{}, lk=j.lock||{};
-    b.disabled=true;
-    if(st.date===t&&st.state==="done")m.textContent="오늘 "+(st.finished||"")+" 업데이트 완료 · 내일 다시 가능";
-    else if(st.date===t&&st.state==="running")m.textContent="업데이트 진행 중 ("+(st.started||"")+" 시작) · 10~30분 걸림";
-    else if(st.date===t&&st.state==="failed")m.textContent="오늘 업데이트가 실패했습니다 ("+(st.finished||"")+") · 내일 다시 가능";
-    else if(st.date===t)m.textContent="오늘은 이미 실행됨 · 내일 다시 가능";
-    else if(lk.date===t)m.textContent="오늘 "+(lk.at||"")+"에 요청됨 · 곧 시작합니다";
-    else{b.disabled=false;m.textContent="기관 전망 리서치 · 하루 1회 · 시세·뉴스는 자동 갱신"}
+    var b=$("updBtn"), m=$("updMsg"); if(j.last)UPAT=j.last.at;
+    var R=j.runs||{}, a=upJob(R.fx), c=upJob(R.rates), NM={wait:"대기",run:"진행 중",done:"완료",fail:"실패"};
+    var busy=UPAT&&Date.now()-UPAT<8*60e3&&(a==="wait"||a==="run"||c==="wait"||c==="run");
+    b.disabled=j.wait>0;
+    clearTimeout(UPT);
+    if(busy){m.textContent="업데이트 중 · 환율 "+NM[a]+" · 금리 "+NM[c];UPT=setTimeout(loadUpd,8000);return}
+    if(UPAT&&Date.now()-UPAT<30*60e3&&(a!=="wait"||c!=="wait")){
+      m.innerHTML=(a==="fail"||c==="fail"?"일부 실패 ("+upHM(UPAT)+") · 환율 "+NM[a]+" · 금리 "+NM[c]:"환율·금리 업데이트 완료 ("+upHM(UPAT)+" 요청)")+' · <a href="#" id="updReload">새로 고침</a>'+(j.wait>0?" · "+Math.ceil(j.wait/60000)+"분 뒤 다시 가능":"");
+      var rl=$("updReload");if(rl)rl.addEventListener("click",function(e){e.preventDefault();location.reload()});
+    }else m.textContent=j.wait>0?upHM(UPAT)+"에 업데이트함 · "+Math.ceil(j.wait/60000)+"분 뒤 다시 가능":"환율·금리 자료를 지금 새로 받아 옵니다";
+    if(j.wait>0)UPT=setTimeout(loadUpd,Math.min(j.wait+1000,60000));
   }
   function loadUpd(){
     fetch(API+"/api/update",{cache:"no-store"}).then(function(r){return r.json()}).then(showUpd)
-      .catch(function(){$("updMsg").textContent="업데이트 상태를 불러오지 못했습니다"});
+      .catch(function(){$("updMsg").textContent="업데이트 상태를 불러오지 못했습니다";$("updBtn").disabled=false});
   }
   $("updBtn").addEventListener("click",function(){$("updConfirm").hidden=false;$("updGo").focus()});
   $("updCancel").addEventListener("click",function(){$("updConfirm").hidden=true});
   $("updGo").addEventListener("click",function(){
     $("updConfirm").hidden=true; $("updBtn").disabled=true; $("updMsg").textContent="요청 중…";
     fetch(API+"/api/update",{method:"POST"}).then(function(r){return r.json().then(function(j){return [r.status,j]})}).then(function(a){
-      if(a[1]&&a[1].ok)$("updMsg").textContent="요청했습니다 · 10~30분 뒤 반영 · 오늘은 더 누를 수 없습니다";
-      else if(a[0]===409)showUpd(a[1]);
+      if(a[1]&&a[1].ok){UPAT=a[1].last.at;$("updMsg").textContent="업데이트 중 · 환율 대기 · 금리 대기";setTimeout(loadUpd,6000)}
+      else if(a[0]===409)loadUpd();
       else{$("updMsg").textContent="요청에 실패했습니다. 잠시 후 다시 시도해 주세요";$("updBtn").disabled=false}
-      setTimeout(loadUpd,15000);
     }).catch(function(){$("updMsg").textContent="요청에 실패했습니다. 잠시 후 다시 시도해 주세요";$("updBtn").disabled=false});
   });
-  /* 버튼 뒤의 자동 리서치는 아직 설정 전이라 잠가 둔다 */
-  $("updBtn").disabled=true; $("updMsg").textContent="업데이트 버튼 준비 중 · 시세·뉴스는 자동 갱신";
+  loadUpd();
 
 
   /* ---------- 5페이지: 비교 차트(직접 고른 계열을 한 그래프에) ---------- */

@@ -1,0 +1,45 @@
+// '업데이트' 버튼: 환율(매매기준율, fx-monitor update.yml)·금리(rate-monitor update.yml) 수집 작업을 지금 바로 실행한다.
+// GitHub 토큰은 금리 모니터 Worker 에만 있고, 여기서는 서비스 바인딩 RATEW(Worker 의 Dispatch RPC)로 부탁만 한다.
+// 장중 시세·브리핑·뉴스는 원래 열 때마다 1~2분 캐시로 새로 받으므로 따로 할 일이 없다.
+// 연타 방지: 누구든 한 번 누르면 10분 동안 다시 못 누른다(KV upd-last). ECOS 호출 제한(3분 300회) 보호도 겸함.
+// 기관 전망(리서치)은 이 버튼으로 돌지 않는다 — 대화형 '업데이트'(krw-update 스킬)로만.
+import { json, kstNow, options } from "../../lib/common.js";
+
+const COOL = 10 * 60e3;
+const OK_ORIGIN = /^https:\/\/((\w+\.)?fx-monitor\.pages\.dev|crucialp\.github\.io)$/;
+
+async function last(env) {
+  try { return JSON.parse((await env.KV.get("upd-last")) || "null"); } catch { return null; }
+}
+
+async function runs(env) {
+  // 상태는 15초 캐시(방문자마다 GitHub API 를 부르지 않게)
+  const key = new Request("https://cache.usdkrw.local/upd-status-v1");
+  const hit = await caches.default.match(key);
+  if (hit) return hit.json();
+  let st = null;
+  try { st = await env.RATEW.status(); } catch (e) { st = { error: String(e).slice(0, 120) }; }
+  await caches.default.put(key, new Response(JSON.stringify(st), { headers: { "cache-control": "public, max-age=15" } }));
+  return st;
+}
+
+export const onRequestGet = async ({ env }) => {
+  const l = await last(env), now = Date.now();
+  return json({ now, last: l, wait: l ? Math.max(0, l.at + COOL - now) : 0, runs: await runs(env) });
+};
+
+export const onRequestPost = async ({ request, env }) => {
+  const o = request.headers.get("origin");
+  if (o && !OK_ORIGIN.test(o)) return json({ ok: false, error: "origin" }, 403);
+  const l = await last(env), now = Date.now();
+  if (l && now - l.at < COOL) return json({ ok: false, last: l, wait: l.at + COOL - now }, 409);
+  const rec = { at: now, kst: kstNow().iso.replace("T", " ") };
+  await env.KV.put("upd-last", JSON.stringify(rec), { expirationTtl: 86400 });
+  let r;
+  try { r = await env.RATEW.run(); } catch (e) { return json({ ok: false, error: "dispatch " + String(e).slice(0, 120) }, 502); }
+  await caches.default.delete(new Request("https://cache.usdkrw.local/upd-status-v1"));
+  const ok = r.fx === 204 && r.rates === 204;
+  return json({ ok, last: rec, dispatched: r }, ok ? 200 : 502);
+};
+
+export const onRequestOptions = options;
