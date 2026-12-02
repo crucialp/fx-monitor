@@ -5,3 +5,4 @@ CREATE TABLE IF NOT EXISTS fx_backup (
   v   REAL NOT NULL,
   PRIMARY KEY (cur, m)
 );
+CREATE INDEX IF NOT EXISTS fx_backup_m ON fx_backup (m);   -- 매시 오래된 기록 지울 때 표 전체를 훑지 않게(2026-12-02 D1 읽기 한도 초과)

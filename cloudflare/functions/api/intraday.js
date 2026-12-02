@@ -96,11 +96,28 @@ function patch(m1, bk, hr, faint = 1) {
 }
 const runsOf = (m1) => { const r = []; m1.forEach((p, i) => { if (!p[2]) return; if (r.length && r[r.length - 1][1] === i - 1) r[r.length - 1][1] = i; else r.push([i, i]); }); return r; };
 
-async function backup(env, cur) {   // backup-worker 의 1분 기록(최근 72시간)
+// backup-worker 의 1분 기록(최근 72시간).
+// 2026-12-02 D1 하루 읽기 한도(500만 행) 초과: 매번 72시간치(심볼당 ~4천 행)를 다시 읽어 하루 500만 행이 됐다.
+// → 엣지 캐시에 72시간치를 두고, D1 에서는 캐시의 마지막 시각 뒤(몇 줄)만 읽어 붙인다. 6시간마다 한 번은 전체를 다시 읽어
+//   늦게 들어온 기록·지워진 기록을 맞춘다.
+async function backup(env, cur) {
   try {
     if (!env || !env.DB) return [];
-    const r = await env.DB.prepare("SELECT m, v FROM fx_backup WHERE cur = ? AND m >= ? ORDER BY m").bind(cur, Math.floor(Date.now() / 60000) - 72 * 60).all();
-    return (r.results || []).map((x) => [x.m, x.v]);
+    const now = Math.floor(Date.now() / 60000), from = now - 72 * 60;
+    const key = new Request(`https://cache.usdkrw.local/bk-v1/${encodeURIComponent(cur)}`);
+    let rows = null, full = 0;
+    try { const h = await caches.default.match(key); if (h) { const j = await h.json(); rows = j.rows; full = j.full; } } catch {}
+    if (!rows || now - full > 360) {
+      const r = await env.DB.prepare("SELECT m, v FROM fx_backup WHERE cur = ? AND m >= ? ORDER BY m").bind(cur, from).all();
+      rows = (r.results || []).map((x) => [x.m, x.v]); full = now;
+    } else {
+      const lastM = rows.length ? rows[rows.length - 1][0] : from - 1;
+      const r = await env.DB.prepare("SELECT m, v FROM fx_backup WHERE cur = ? AND m > ? ORDER BY m").bind(cur, Math.max(lastM - 3, from)).all();
+      const add = new Map((r.results || []).map((x) => [x.m, x.v]));
+      rows = rows.filter((p) => p[0] >= from && !add.has(p[0])).concat([...add]).sort((p, q) => p[0] - q[0]);
+    }
+    try { await caches.default.put(key, new Response(JSON.stringify({ rows, full }), { headers: { "cache-control": "public, max-age=86400" } })); } catch {}
+    return rows;
   } catch { return []; }
 }
 
