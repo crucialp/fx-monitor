@@ -336,6 +336,13 @@ img{max-width:100%}
 .nx-reader .none{margin:0;color:var(--muted);font-size:13.5px}
 .nx-reader .open{justify-self:start;display:inline-block;background:var(--down);color:#fff;border-radius:8px;padding:7px 14px;font-size:14px;font-weight:600;text-decoration:none}
 .nx-reader .open::after{content:"↗";color:inherit;font-size:.9em;margin-left:4px}
+.nx-reader .lead,.nx-x .lead{margin:0;font-size:15.5px;line-height:1.7;color:var(--ink);word-break:keep-all;border-left:3px solid var(--rule-strong);padding:2px 0 2px 14px}
+.nx-x{grid-column:2;display:grid;gap:10px;justify-items:start;margin-top:8px;cursor:default}
+.nx-x .byline{font-size:12.5px;color:var(--muted)}
+.nx-x .none{margin:0;color:var(--muted);font-size:12.5px}
+.nx-x .open{display:inline-block;background:var(--down);color:#fff;border-radius:8px;padding:7px 14px;font-size:14px;font-weight:600;text-decoration:none}
+.nx-x .open::after{content:"↗";color:inherit;font-size:.9em;margin-left:4px}
+.nx-item[aria-expanded="true"] .t{-webkit-line-clamp:unset;display:block}
 .nx-reader-empty{color:var(--muted);font-size:14px;padding-top:40px;text-align:center}
 .nx-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--down);color:#fff;font-size:11px;font-weight:600;vertical-align:1px}
 @media (max-width:860px){
@@ -2251,31 +2258,37 @@ td.corr{font-family:var(--font-num)}
     L.slice(0,400).forEach(function(x){
       var dl=nxDay(x.m);
       if(dl[0]!==day){day=dl[0];h+='<div class="nx-day">'+dl[0]+'<span>'+dl[1]+'</span></div>'}
-      h+='<div class="nx-item'+(nxUnread(x)?" unread":"")+'" role="option" id="nx-'+x.id+'" data-id="'+x.id+'" aria-selected="'+(NX.sel===x.id)+'">'+
+      var ex=NX.sel===x.id&&nxNarrow();
+      h+='<div class="nx-item'+(nxUnread(x)?" unread":"")+'" role="option" id="nx-'+x.id+'" data-id="'+x.id+'" aria-selected="'+(NX.sel===x.id)+'" aria-expanded="'+ex+'">'+
         '<span class="nx-dot"></span><div class="meta"><span class="s">'+esc(x.s)+'</span>·<span>'+nxRel(x.m)+'</span></div>'+
-        '<div class="t">'+esc(x.t)+'</div><div class="tg lv-'+x.lv+'">'+NXCAT[x.lv]+'</div></div>';
+        '<div class="t">'+esc(x.t)+'</div><div class="tg lv-'+x.lv+'">'+NXCAT[x.lv]+'</div>'+(ex?nxExp(x):'')+'</div>';
     });
     list.innerHTML=h; list.scrollTop=keep;
     $("ncredit").textContent="기사 "+L.length+"건 · 받은 시각 "+(NEWS.updated||"").replace("T"," ")+" · 출처: 연합뉴스 RSS · 굵은 제목은 안 읽은 기사";
     nxReader();
   }
+  function nxWhen(m){var d=kd(m);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())+" ("+"일월화수목금토"[d.getUTCDay()]+") "+hm(m)+" 한국 시간"}
+  function nxBy(x){return esc(x.s)+(x.w?" · "+esc(x.w)+" 기자":"")}
+  /* 본문은 옮기지 않는다: 연합뉴스 RSS 가 직접 싣는 첫 줄(x.d, 피드에서 이미 "..." 으로 잘림)까지만 */
+  function nxBody(x){return (x.d?'<p class="lead">'+esc(x.d)+'</p><p class="none">연합뉴스 RSS가 제공하는 첫 줄까지만 보여 줍니다. 전문은 원문에서 읽어 주세요.</p>':'<p class="none">이 기사는 첫 줄이 없어 제목만 보여 줍니다. 내용은 원문에서 읽어 주세요.</p>')+
+    '<a class="open" href="'+esc(x.u)+'" target="_blank" rel="noopener">원문 보기</a>'}
+  function nxExp(x){return '<div class="nx-x"><div class="byline">'+nxBy(x)+' · '+nxWhen(x.m)+'</div>'+nxBody(x)+'</div>'}
   function nxNarrow(){return window.matchMedia&&matchMedia("(max-width: 860px)").matches}
   function nxSelect(id,fromClick){
     var x=null;NEWS.items.forEach(function(y){if(y.id===id)x=y});if(!x)return;
-    NX.sel=id; nxMark(id);
-    if(fromClick&&nxNarrow())window.open(x.u,"_blank","noopener");
-    [].forEach.call(document.querySelectorAll(".nx-item[aria-selected='true']"),function(r){r.setAttribute("aria-selected","false")});
-    var row=$("nx-"+id); if(row){row.setAttribute("aria-selected","true");row.classList.remove("unread");row.scrollIntoView({block:"nearest"})}
+    var narrow=nxNarrow(), shut=fromClick&&narrow&&NX.sel===id;
+    NX.sel=shut?null:id; nxMark(id);
+    [].forEach.call(document.querySelectorAll(".nx-item[aria-selected='true']"),function(r){r.setAttribute("aria-selected","false");r.setAttribute("aria-expanded","false");var o=r.querySelector(".nx-x");if(o)o.remove()});
+    var row=$("nx-"+id); if(row){row.classList.remove("unread");
+      if(!shut){row.setAttribute("aria-selected","true");if(narrow){row.setAttribute("aria-expanded","true");row.insertAdjacentHTML("beforeend",nxExp(x))}row.scrollIntoView({block:"nearest"})}}
     nxBadge(); nxReader();
   }
   function nxReader(){
     var r=$("nreader"), x=null; NEWS.items.forEach(function(y){if(y.id===NX.sel)x=y});
-    if(!x){r.innerHTML='<div class="nx-reader-empty">왼쪽 목록에서 기사를 고르면 제목과 원문 링크가 여기에 나옵니다.</div>';return}
-    var d=kd(x.m), when=d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())+" ("+"일월화수목금토"[d.getUTCDay()]+") "+hm(x.m)+" 한국 시간";
-    r.innerHTML='<span class="pill lv-'+x.lv+'">'+NXCAT[x.lv]+'</span><h3>'+esc(x.t)+'</h3><div class="byline">'+esc(x.s)+' · '+when+'</div>'+
-      '<p class="none">제목과 원문 링크만 보여 줍니다. 본문은 원문에서 확인하세요.</p><a class="open" href="'+esc(x.u)+'" target="_blank" rel="noopener">원문 열기</a>';
+    if(!x){r.innerHTML='<div class="nx-reader-empty">왼쪽 목록에서 기사를 고르면 제목·기자·첫 줄이 여기에 나옵니다.</div>';return}
+    r.innerHTML='<span class="pill lv-'+x.lv+'">'+NXCAT[x.lv]+'</span><h3>'+esc(x.t)+'</h3><div class="byline">'+nxBy(x)+' · '+nxWhen(x.m)+'</div>'+nxBody(x);
   }
-  $("nlist").addEventListener("click",function(e){var row=e.target.closest&&e.target.closest(".nx-item");if(row)nxSelect(row.getAttribute("data-id"),true)});
+  $("nlist").addEventListener("click",function(e){if(e.target.closest&&e.target.closest(".nx-x"))return;var row=e.target.closest&&e.target.closest(".nx-item");if(row)nxSelect(row.getAttribute("data-id"),true)});
   $("ncats").addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-nc]");if(!b)return;NX.cat=b.getAttribute("data-nc");nxControls();renderNews()});
   $("nsrc").addEventListener("change",function(){NX.src=this.value;renderNews()});
   $("nunread").addEventListener("change",function(){NX.unread=this.checked;renderNews()});
@@ -2817,6 +2830,9 @@ td.corr{font-family:var(--font-num)}
    새 업데이트를 알리려면 WN 맨 앞에 항목을 하나 더하면 된다. */
 (function(){
   var WN=[
+    {id:"2026-12-02-news-open",date:"2026.12.02",pop:false,title:"뉴스를 누르면 그 자리에서 펼쳐집니다",sub:"4페이지 뉴스에서 기사를 누르면 바로 원문 사이트로 넘어가지 않고, 제목·기자·첫 줄을 먼저 보여 줍니다.",
+     items:["<b>펼친 칸</b> — 제목, 기자, 송고 시각, 연합뉴스 RSS가 제공하는 첫 줄",
+            "<b>전문</b> — 저작권 때문에 옮겨 싣지 않습니다. '원문 보기'로 연합뉴스에서 읽어 주세요"]},
     {id:"2026-12-02-ust-move",date:"2026.12.02",pop:false,title:"미국채 10년 전망은 금리 모니터로 옮겼습니다",sub:"환율 전망(2페이지)에는 환율만 남기고, 미국채 10년 기관 전망은 금리 모니터의 '금리 전망' 화면에서 봅니다.",
      items:["<b>금리 모니터 › 금리 전망</b> — 미국채 10년 표가 기관 14곳의 4Q26~4Q27 분기 경로(외국계·국내·설문)와 중앙값으로 바뀜",
             "<b>2페이지</b> — 달러/원·달러/엔·유로/달러만"],

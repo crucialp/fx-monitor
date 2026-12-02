@@ -1,4 +1,5 @@
-// 환율 관련 뉴스: 연합뉴스 RSS(전체·경제·마켓+)만. 제목·링크·시각만 보여 주고 요약·본문은 옮기지 않는다. 2분 캐시.
+// 환율 관련 뉴스: 연합뉴스 RSS(전체·경제·마켓+)만. 제목·링크·시각·기자와 RSS 가 직접 싣는 첫 줄(description, 연합뉴스가 이미
+// "..." 으로 잘라 줌)까지만 보여 준다. 본문은 긁어 오지 않는다(피드 저작권 문구: 무단 전재-재배포, AI 학습 및 활용 금지). 2분 캐시.
 // 연합뉴스는 '비상업적 블로그와 개인적인 용도'의 RSS 이용을 허용한다(https://www.yna.co.kr/rss/index, 2026-10-26 확인).
 // 이 사이트는 광고 없는 비상업 운영. 빙·구글 뉴스 RSS(개인 RSS 리더 밖 사용 금지), 연합인포맥스(영리·복제 금지),
 // 네이버(자동 수집 금지)는 쓰지 않는다.
@@ -43,7 +44,10 @@ function* items(xml) {
     const x = it[1];
     const t = x.match(/<title>([\s\S]*?)<\/title>/), l = x.match(/<link>([\s\S]*?)<\/link>/), d = x.match(/<pubDate>([\s\S]*?)<\/pubDate>/);
     const ts = d ? Date.parse(unesc(d[1])) : NaN;   // 연합뉴스 pubDate 는 기사 송고 시각과 같음(2026-10-22 기사 페이지와 대조)
-    if (t && l && !isNaN(ts)) yield [unesc(t[1]), unesc(l[1]), ts];
+    const w = x.match(/<dc:creator>([\s\S]*?)<\/dc:creator>/), ds = x.match(/<description>([\s\S]*?)<\/description>/);
+    // 첫 줄: 앞머리 "(서울=연합뉴스) 홍길동 기자 = " 는 기자 칸으로 따로 보여 주므로 뗀다. 길이는 피드가 준 만큼(넘치면 200자)
+    const lead = ds ? unesc(ds[1]).replace(/^\([^)]{0,30}=\s*연합뉴스\)\s*[^=]{0,40}=\s*/, "").replace(/\s+/g, " ").slice(0, 200) : "";
+    if (t && l && !isNaN(ts)) yield [unesc(t[1]), unesc(l[1]), ts, w ? unesc(w[1]).slice(0, 40) : "", lead];
   }
 }
 
@@ -65,11 +69,11 @@ async function build() {
   STATS.length = 0;
   const xmls = await Promise.all(FEEDS.map(get));
   const keep = new Map();
-  for (const xml of xmls) for (const [title, link, ts] of items(xml)) {
+  for (const xml of xmls) for (const [title, link, ts, by, lead] of items(xml)) {
     const lv = classify(title);
     if (!lv) continue;
     const k = norm(title);
-    if (!keep.has(k)) keep.set(k, { t: title, u: link, s: "연합뉴스", m: Math.floor(ts / 60000), lv });
+    if (!keep.has(k)) keep.set(k, { t: title, u: link, s: "연합뉴스", m: Math.floor(ts / 60000), lv, w: by, d: lead });
   }
   // 피드에는 최근 기사만 있으므로 직전 성공본과 합쳐 7일치를 유지(일시적인 실패에도 목록이 줄지 않게)
   try {
