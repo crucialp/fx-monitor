@@ -2342,7 +2342,7 @@ td.corr{font-family:var(--font-num)}
     h+='<div class="row"><b>관리자 · 기관 전망 리서치</b><button type="button" class="go" data-ra="research"'+(running||pr?" disabled":"")+'>전망 리서치 실행</button>';
     if(running)h+='<span class="muted">진행 중 ('+upHM(Date.parse(run.created))+' 시작, 보통 10~30분)</span>';
     else if(run&&!pr)h+='<span class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료(초안 없음 = 전망 변동 없음 또는 승인·거절됨)":"실패")+' · <a href="'+esc(run.url)+'" target="_blank" rel="noopener">실행 기록</a></span>';
-    h+='</div>';
+    h+='</div><div class="muted">평일 09·13·18시에 자동으로도 실행됩니다(진행 중이거나 승인 대기 초안이 있으면 건너뜀).</div>';
     if(pr){
       h+='<div><b>승인 대기 초안</b> — '+esc(pr.title)+' · <a href="'+esc(pr.files)+'" target="_blank" rel="noopener">바뀐 내용 보기</a></div>'+
         '<p class="sum">'+upLink(pr.body||"(요약 없음)")+'</p>'+
