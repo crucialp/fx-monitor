@@ -287,6 +287,13 @@ img{max-width:100%}
 .updmsg{font-size:12.5px;color:var(--muted);max-width:42ch}
 .updconfirm{display:grid;gap:10px;margin-top:4px;padding:12px 14px;border:1.5px solid var(--ink);border-radius:8px;background:var(--surface);font-size:14px;max-width:640px}
 .updconfirm p{margin:0}
+.updadmin{display:grid;gap:10px;margin-top:6px;padding:12px 14px;border:1px dashed var(--rule-strong);border-radius:8px;font-size:13.5px;max-width:760px}
+.updadmin .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.updadmin button{font:inherit;font-size:13.5px;font-weight:500;padding:6px 14px;border-radius:6px;border:1px solid var(--rule-strong);background:transparent;color:var(--ink);cursor:pointer}
+.updadmin button.go{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.updadmin button:disabled{opacity:.5;cursor:default}
+.updadmin .sum{white-space:pre-wrap;word-break:break-word;margin:0;padding:10px 12px;background:var(--chip);border-radius:6px;max-height:360px;overflow:auto;font-size:13px;line-height:1.6}
+.updadmin .muted{color:var(--muted)}
 .updconfirm .row{display:flex;gap:8px}
 .updconfirm button{font:inherit;font-size:13.5px;font-weight:500;padding:6px 14px;border-radius:6px;border:1px solid var(--rule-strong);background:transparent;color:var(--ink);cursor:pointer}
 .updconfirm button.go{background:var(--ink);color:var(--surface);border-color:var(--ink)}
@@ -486,6 +493,7 @@ td.corr{font-family:var(--font-num)}
       <p><b>환율 매매기준율과 금리(국고채·기준금리·미국채 등) 자료를 지금 새로 받아 옵니다.</b> 1~2분 걸리고, 화면 반영까지 몇 분 더 걸릴 수 있습니다. 누르면 10분 동안은 다른 사람도 다시 누를 수 없습니다. 장중 시세·브리핑·뉴스는 누르지 않아도 열 때마다 새로 받습니다.</p>
       <div class="row"><button type="button" class="go" id="updGo">실행</button><button type="button" id="updCancel">취소</button></div>
     </div>
+    <div class="updadmin" id="updAdmin" hidden></div>
   </header>
 
   <nav class="toc" aria-label="페이지와 목차">
@@ -2324,8 +2332,38 @@ td.corr{font-family:var(--font-num)}
     }else m.textContent=j.wait>0?upHM(UPAT)+"에 업데이트함 · "+Math.ceil(j.wait/60000)+"분 뒤 다시 가능":"환율·금리 자료를 지금 새로 받아 옵니다";
     if(j.wait>0)UPT=setTimeout(loadUpd,Math.min(j.wait+1000,60000));
   }
+  /* 관리자(로그인 쿠키)만: 기관 전망 리서치 실행 → 초안(풀 리퀘스트) → 승인하면 반영 */
+  var UPA=null;
+  function upLink(t){return esc(t).replace(/https?:\/\/[^\s<>"')]+/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'})}
+  function showAdm(j){
+    var box=$("updAdmin"); if(!j.admin){box.hidden=true;return}
+    box.hidden=false; var R=j.research||{}, run=R.run, pr=R.pr, h="";
+    var running=run&&run.status!=="completed";
+    h+='<div class="row"><b>관리자 · 기관 전망 리서치</b><button type="button" class="go" data-ra="research"'+(running||pr?" disabled":"")+'>전망 리서치 실행</button>';
+    if(running)h+='<span class="muted">진행 중 ('+upHM(Date.parse(run.created))+' 시작, 보통 10~30분)</span>';
+    else if(run&&!pr)h+='<span class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료(초안 없음 = 전망 변동 없음 또는 승인·거절됨)":"실패")+' · <a href="'+esc(run.url)+'" target="_blank" rel="noopener">실행 기록</a></span>';
+    h+='</div>';
+    if(pr){
+      h+='<div><b>승인 대기 초안</b> — '+esc(pr.title)+' · <a href="'+esc(pr.files)+'" target="_blank" rel="noopener">바뀐 내용 보기</a></div>'+
+        '<p class="sum">'+upLink(pr.body||"(요약 없음)")+'</p>'+
+        '<div class="row"><button type="button" class="go" data-ra="approve" data-n="'+pr.n+'">승인하고 반영</button><button type="button" data-ra="reject" data-n="'+pr.n+'">거절</button><span class="muted">승인하면 3~5분 뒤 2·3페이지에 반영됩니다</span></div>';
+    }
+    box.innerHTML=h;
+    clearTimeout(UPA); if(running)UPA=setTimeout(loadUpd,30000);
+  }
+  $("updAdmin").addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-ra]"); if(!b)return;
+    var job=b.getAttribute("data-ra"), n=b.getAttribute("data-n");
+    var ask={research:"Claude가 웹에서 기관 전망을 조사해 초안을 만듭니다(10~30분, 하루 3회까지). 실행할까요?",approve:"이 초안을 사이트에 반영할까요?",reject:"이 초안을 버릴까요?"}[job];
+    if(!confirm(ask))return;
+    [].forEach.call($("updAdmin").querySelectorAll("button"),function(x){x.disabled=true});
+    fetch(API+"/api/update?job="+job+(n?"&n="+n:""),{method:"POST"}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok)alert("실패: "+(j.error||j.message||j.status||""));
+      setTimeout(loadUpd,job==="research"?5000:1500);
+    }).catch(function(){alert("요청에 실패했습니다");loadUpd()});
+  });
   function loadUpd(){
-    fetch(API+"/api/update",{cache:"no-store"}).then(function(r){return r.json()}).then(showUpd)
+    fetch(API+"/api/update",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){showUpd(j);showAdm(j)})
       .catch(function(){$("updMsg").textContent="업데이트 상태를 불러오지 못했습니다";$("updBtn").disabled=false});
   }
   $("updBtn").addEventListener("click",function(){$("updConfirm").hidden=false;$("updGo").focus()});

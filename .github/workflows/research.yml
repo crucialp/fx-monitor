@@ -1,0 +1,71 @@
+name: research
+
+# 원/달러 기관 전망 리서치(2026-12-02 사용자 결정: "관리자만 누르고 승인 후 반영").
+# 사이트 관리자만 누를 수 있는 '전망 리서치' 버튼 → /api/update(job=research) → 금리 모니터 Worker 가 이 작업을 실행.
+# Claude Code(구독 토큰 CLAUDE_CODE_OAUTH_TOKEN)가 .github/research/PROMPT.md 대로 forecast/usd.json 을 고치고,
+# 결과는 research/날짜 브랜치의 풀 리퀘스트가 된다. main 에는 관리자가 사이트에서 '승인'해야 합쳐진다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Claude Code 설치
+        run: npm install -g @anthropic-ai/claude-code@2.1.325
+
+      - name: 리서치
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          claude -p "$(cat .github/research/PROMPT.md)" \
+            --allowedTools "WebSearch,WebFetch,Read,Glob,Grep,Edit(forecast/usd.json),Write(research_summary.md),Edit(research_summary.md),Bash(python scripts/forecast_build.py),Bash(python scripts/forecast_check.py)" \
+            --max-turns 200 > research_log.txt || { tail -50 research_log.txt; exit 1; }
+          tail -30 research_log.txt
+
+      - name: 고친 파일 검사(정해진 파일만)
+        run: |
+          git status --porcelain
+          bad=$(git status --porcelain | awk '{print $2}' | grep -vxE 'forecast/usd.json|docs/index.html|research_summary.md|research_log.txt' || true)
+          if [ -n "$bad" ]; then echo "허용되지 않은 파일 변경: $bad"; exit 1; fi
+          # 화면은 반드시 생성기로 다시 만든다(손으로 고친 HTML 이 있으면 덮어씀)
+          PYTHONIOENCODING=utf-8 python scripts/forecast_build.py
+          PYTHONIOENCODING=utf-8 python scripts/forecast_check.py | tee check.txt
+          grep -q "모든 수치 일치" check.txt
+
+      - name: 풀 리퀘스트(승인 대기)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f research_summary.md ] || echo "요약 없음 — 로그를 확인하세요." > research_summary.md
+          if git diff --quiet -- forecast/usd.json; then
+            echo "전망 변동 없음"; cat research_summary.md; exit 0
+          fi
+          b="research/$(TZ=Asia/Seoul date +%Y%m%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$b"
+          git add forecast/usd.json docs/index.html
+          git commit -m "전망 리서치 초안 $(TZ=Asia/Seoul date +%m/%d) (승인 대기)"
+          git push origin "$b"
+          gh pr create --base main --head "$b" --title "전망 리서치 초안 $(TZ=Asia/Seoul date +%m/%d)" --body-file research_summary.md
