@@ -2348,7 +2348,7 @@ td.corr{font-family:var(--font-num)}
   setTimeout(function(){if(!NEWS)loadNews()},2500);  /* 4페이지를 열기 전에 미리 받아 둔다(안 읽은 기사 수 표시) */
 
   /* ---------- 기관 전망 자동 리서치 승인 칸(관리자 로그인 쿠키가 있을 때만 보임) ----------
-     2026-12-02 사용자: 업데이트 버튼은 없애고 전망 리서치는 자동(Cloudflare 예약, 평일 09·13·18시)으로.
+     2026-12-02 사용자: 업데이트 버튼은 없애고 전망 리서치는 자동(Cloudflare 예약, 평일 18시 하루 1회)으로.
      결과는 research/ 브랜치 초안 → 여기서 승인해야 반영. 실시간 시세·브리핑·뉴스는 원래 열 때마다 새로 받음. */
   var UPA=null;
   function upHM(ms){var d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
@@ -2357,7 +2357,7 @@ td.corr{font-family:var(--font-num)}
     var box=$("updAdmin"); if(!j.admin){box.hidden=true;return}
     box.hidden=false; var R=j.research||{}, run=R.run, pr=R.pr, h="";
     var running=run&&run.status!=="completed";
-    h+='<div class="row"><b>관리자 · 기관 전망 자동 리서치</b><span class="muted">평일 09·13·18시 (진행 중이거나 승인 대기 초안이 있으면 건너뜀)</span></div>';
+    h+='<div class="row"><b>관리자 · 기관 전망 자동 리서치</b><span class="muted">평일 18시 하루 1회 (진행 중이거나 승인 대기 초안이 있으면 건너뜀)</span></div>';
     if(running)h+='<div class="muted">지금 진행 중 ('+upHM(Date.parse(run.created))+' 시작, 보통 10~30분)</div>';
     else if(run&&!pr)h+='<div class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료 (승인 대기 초안 없음 = 전망 변동 없음 또는 이미 처리함)":"실패")+'</div>';
     else if(!run)h+='<div class="muted">아직 실행된 적 없음 (GitHub 에 Claude 토큰을 등록하면 다음 예약 시각부터 실행)</div>';
