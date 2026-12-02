@@ -454,6 +454,14 @@ td.corr{font-family:var(--font-num)}
 .brief-tag{font-size:11.5px;font-weight:600;color:var(--surface);background:var(--ink);border-radius:999px;padding:2px 9px;align-self:center}
 .brief-t{font-size:17px;font-weight:700;letter-spacing:-.01em}
 .brief-time{margin-left:auto;font-size:12.5px;color:var(--muted);font-family:var(--font-num)}
+.brief-h{cursor:pointer;user-select:none}
+.brief-h:focus-visible{outline:2px solid var(--down);outline-offset:4px;border-radius:4px}
+.brief-tog{align-self:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--rule-strong);display:inline-grid;place-items:center;flex:none}
+.brief-tog::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.brief-h[aria-expanded="true"] .brief-tog::before{transform:translateY(2px) rotate(-135deg)}
+.brief-h:hover .brief-tog{background:var(--chip)}
+.brief-body{display:grid;gap:8px}
+.brief-body[hidden]{display:none}
 .brief-l{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:14px;color:var(--ink-2);max-width:none}
 .brief-fh{font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}
 .brief-f{margin:0;padding-left:1.6em;display:grid;gap:3px;font-size:14px;color:var(--ink-2)}
@@ -526,12 +534,15 @@ td.corr{font-family:var(--font-num)}
 
   <main id="p1" data-page="1">
   <div class="brief" id="brief" hidden aria-live="polite">
-    <div class="brief-h"><span class="brief-tag">오늘의 브리핑</span><b class="brief-t" id="briefT"></b><span class="brief-time" id="briefTime"></span></div>
+    <div class="brief-h" id="briefH" role="button" tabindex="0" aria-expanded="false" aria-controls="briefBody" title="펼치기"><span class="brief-tag">오늘의 브리핑</span><b class="brief-t" id="briefT"></b><span class="brief-time" id="briefTime"></span><span class="brief-tog" aria-hidden="true"></span></div>
+    <!-- 2026-12-02 사용자: 첫 줄만 보이고 화살표를 누르면 펼침(접속하자마자 그래프가 보이게). 열 때마다 접힌 채로 시작 -->
+    <div class="brief-body" id="briefBody" hidden>
     <ul class="brief-l" id="briefL"></ul>
     <div class="brief-fh" id="briefFH" hidden></div>
     <ol class="brief-f" id="briefF"></ol>
     <div class="brief-links" id="briefLinks"></div>
     <p class="brief-note">시세를 정해 둔 규칙으로 문장에 옮긴 자동 요약입니다(사람·AI가 쓴 글 아님). 원인은 같은 시간에 함께 움직인 지표로 추정한 것이라 확정된 원인이 아닙니다 · (외신)은 해외 매체 속보 제목(최근 8시간)을 낱말 규칙으로 분류한 것이라 오보·미확인 보도가 섞일 수 있습니다 · 투자 권유가 아닙니다 · <span id="briefSrc"></span></p>
+    </div>
   </div>
   <section id="rt">
     <div class="rt-bar">
@@ -1721,6 +1732,10 @@ td.corr{font-family:var(--font-num)}
   })();
 
 
+  /* 오늘의 브리핑 접기·펼치기(머리줄 전체가 버튼) */
+  (function(){var h=$("briefH");function tg(){var o=h.getAttribute("aria-expanded")!=="true";h.setAttribute("aria-expanded",o);h.title=o?"접기":"펼치기";$("briefBody").hidden=!o}
+    h.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))return;tg()});
+    h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}})})();
   /* ---------- 오늘의 브리핑(환율만): /api/brief?k=fx — 달러/원·엔·유로·달러인덱스를 규칙대로 문장으로, 1분마다. 금리 브리핑은 금리 모니터 쪽 ---------- */
   // 위 통화 선택(달러/원·엔/원·유로/원)을 따라간다. 늦게 온 이전 통화 응답은 버림
   var BSEQ=0;
