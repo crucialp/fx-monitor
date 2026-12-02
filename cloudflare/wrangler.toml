@@ -4,7 +4,7 @@ name = "fx-monitor"
 pages_build_output_dir = "public"
 compatibility_date = "2026-10-01"
 
-# '업데이트' 버튼 연타 방지(10분, upd-last)
+# KV: 관리자 로그인 실패 잠금(admfail:IP)
 [[kv_namespaces]]
 binding = "KV"
 id = "85349e46143444fc960664115711b1bc"
@@ -27,7 +27,7 @@ binding = "CDB"
 database_name = "fx-community"
 database_id = "0d599547-a8b6-4fa9-8074-9620bfdc4b0a"
 
-# '업데이트' 버튼 → 금리 모니터 Worker 의 Dispatch(RPC). GitHub 토큰은 Worker 쪽에만 있다.
+# 전망 리서치 승인 칸(/api/update) → 금리 모니터 Worker 의 Dispatch(RPC). GitHub 토큰은 Worker 쪽에만 있다.
 [[services]]
 binding = "RATEW"
 service = "rate-monitor"

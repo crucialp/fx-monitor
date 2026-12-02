@@ -260,9 +260,8 @@ def build_fx():
     s = rep(s, "  function drawDay(){\n", "  function drawDay(){if(!ID)return;\n")
     s = rep(s, "  function drawRange(){\n", "  function drawRange(){if(!ID)return;\n")
 
-    # ---------------- 상단 '업데이트' 버튼(/api/update, 본 사이트 GitHub 수집·관리자 리서치용): ver2 에는 API 가 없어 숨김 ----------------
+    # ---------------- 관리자 전망 리서치 승인 칸(/api/update): ver2 에는 API 가 없어 부르지 않음 ----------------
     s = rep(s, "  loadUpd();\n", "  /* ver2: 업데이트 버튼 없음 */\n")
-    s = rep(s, '<div class="updbox">', '<div class="updbox" hidden style="display:none">')
 
     # ---------------- 새 기능 알림(업데이트 내역 팝업): 본 사이트 기능 기준이라 ver2 에서는 뺀다 ----------------
     s, nwn = re.subn(r"<!--whatsnew-->.*?<!--/whatsnew-->\n?", "", s, flags=re.S)
