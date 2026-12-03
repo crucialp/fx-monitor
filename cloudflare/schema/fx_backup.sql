@@ -5,4 +5,4 @@ CREATE TABLE IF NOT EXISTS fx_backup (
   v   REAL NOT NULL,
   PRIMARY KEY (cur, m)
 );
-CREATE INDEX IF NOT EXISTS fx_backup_m ON fx_backup (m);   -- 매시 오래된 기록 지울 때 표 전체를 훑지 않게(2026-12-02 D1 읽기 한도 초과)
+-- (12/02 에 m 색인을 달았다가 쓰기량이 1.4배가 되어 12/04 뺌. 오래된 기록은 backup-worker 가 심볼별 기본 키 범위로 지운다)

@@ -65,7 +65,9 @@ export default {
     CURS.forEach((c, i) => { if (vals[i] !== null) batch.push(st.bind(c, m, vals[i])); });
     YSYM.forEach((y, i) => { if (yq[i]) batch.push(st.bind("Y:" + y, yq[i][0], yq[i][1])); });
     for (const [sym, v] of tq) batch.push(st.bind("T:" + sym, m, v));
-    if (m % 60 === 7) batch.push(env.DB.prepare("DELETE FROM fx_backup WHERE m < ?").bind(m - 5 * 1440));
+    // 5일 지난 기록 삭제: 심볼마다 기본 키(cur, m) 범위로 지운다(표 전체를 훑지 않음, m 색인 없이 — 색인은 쓰기량을 1.4배로 늘려 12/04 뺌)
+    if (m % 60 === 7) { const del = env.DB.prepare("DELETE FROM fx_backup WHERE cur = ? AND m < ?");
+      for (const c of [...CURS, ...YSYM.map((y) => "Y:" + y), ...TSYM.map((t) => "T:" + t)]) batch.push(del.bind(c, m - 5 * 1440)); }
     if (batch.length) await env.DB.batch(batch);
     // 앱 환율 알림(목표 환율·급변·아침 요약) 확인·발송 — 기록이 먼저, 알림 실패는 기록에 영향 없게
     try { await runAlerts(env, m); } catch (e) { console.log("alerts 실패: " + (e && e.message || e)); }
