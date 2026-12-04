@@ -1,6 +1,6 @@
 // 환율 조회 앱 서비스 워커(범위 /app/): 화면 파일은 새 판 우선·끊기면 저장본, 시세 API 는 네트워크 우선·실패 시 마지막 값.
 // 알림(push) 을 받아 표시하고, 누르면 해당 화면을 연다. 화면 파일을 바꾸면 VER 을 올린다.
-const VER = "fxapp-v3";
+const VER = "fxapp-v4";
 const SHELL = ["/app/", "/app/app.css", "/app/app.js", "/app/manifest.webmanifest", "/app/theme.js", "/app/icons/icon-192.png",
   "/fonts/pretendard/pretendardvariable-dynamic-subset.css"];
 

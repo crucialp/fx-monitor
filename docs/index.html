@@ -569,6 +569,11 @@ html.term main h2:not(.inline){border-bottom:2px solid var(--acc);padding-bottom
 html.term .pagehead{display:grid;gap:4px}
 html.term .zero{stroke-dasharray:none;opacity:.8}
 html.term .lede{font-size:14.5px}
+
+/* ---- 정보 외 요소 숨김(12/04 사용자 "필요 없는 부분 다 빼자") ---- */
+html.term nav.toc ul,html.term .pagefoot,html.term #rtnotes,html.term #cmpnotes,html.term #p4 .notes,
+html.term .rt-bar .head>p.muted,html.term .mpanel>.spec,html.term .pagehead>p.muted,html.term #trend .head>p.muted{display:none!important}
+html.term .updadmin{border:0;padding:0;margin-top:8px;max-width:none}
 .themeseg{display:none}
 html.term .themeseg{display:flex;gap:0}
 html.term .themeseg button{border-radius:0;border-color:var(--hd-sub);color:var(--hd-ink);padding:3px 10px;font-size:12px;background:transparent}
@@ -2446,20 +2451,16 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
   function upHM(ms){var d=new Date(ms+9*3600e3);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())}
   function upLink(t){return esc(t).replace(/https?:\/\/[^\s<>"')]+/g,function(u){return '<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'})}
   function showAdm(j){
-    var box=$("updAdmin"); if(!j.admin){box.hidden=true;return}
-    box.hidden=false; var R=j.research||{}, run=R.run, pr=R.pr, h="";
-    var running=run&&run.status!=="completed";
-    h+='<div class="row"><b>관리자 · 기관 전망 자동 리서치</b><span class="muted">평일 18시 하루 1회 (진행 중이거나 승인 대기 초안이 있으면 건너뜀)</span></div>';
-    if(running)h+='<div class="muted">지금 진행 중 ('+upHM(Date.parse(run.created))+' 시작, 보통 10~30분)</div>';
-    else if(run&&!pr)h+='<div class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료 (승인 대기 초안 없음 = 전망 변동 없음 또는 이미 처리함)":"실패")+'</div>';
-    else if(!run)h+='<div class="muted">아직 실행된 적 없음 (GitHub 에 Claude 토큰을 등록하면 다음 예약 시각부터 실행)</div>';
+    /* 12/04 사용자: 상태 안내는 빼고, 승인할 초안이 있을 때만 보인다 */
+    var box=$("updAdmin"), R=j.research||{}, pr=R.pr, h="";
+    if(!j.admin||!pr){box.hidden=true;box.innerHTML="";return}
+    box.hidden=false;
     if(pr){
       h+='<div><b>승인 대기 초안</b> '+esc(pr.title)+'</div>'+
         '<p class="sum">'+upLink(pr.body||"(요약 없음)")+'</p>'+
         '<div class="row"><button type="button" class="go" data-ra="approve" data-n="'+esc(pr.n)+'">승인하고 반영</button><button type="button" data-ra="reject" data-n="'+esc(pr.n)+'">거절</button><span class="muted">승인하면 3~5분 뒤 2·3페이지에 반영됩니다</span></div>';
     }
     box.innerHTML=h;
-    clearTimeout(UPA); if(running)UPA=setTimeout(loadUpd,60000);
   }
   $("updAdmin").addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("[data-ra]"); if(!b)return;
