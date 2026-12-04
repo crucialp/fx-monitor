@@ -1,24 +1,28 @@
-/* 환율 조회 앱(/app/): 본 사이트(docs/index.html)와 같은 색·글꼴·버튼 모양, 휴대폰 한 손 조작용 배치 */
+/* 환율 조회 앱(/app/): 본 사이트와 같은 단말기 디자인(2026-12-04, usdkrw-live/notes/DESIGN.md) — 밝게 인포맥스풍, 어둡게 블룸버그풍 */
 :root{
-  --bg:#f3f5f7;--surface:#ffffff;--ink:#12161b;--ink-2:#46505b;--muted:#6c7581;
-  --rule:#dee2e7;--rule-strong:#c3c9d1;--chip:#eaeef2;--zone:#eef2f6;
-  --foreign:#2a78d6;--up:#d6453d;--down:#2a6fd6;--fill:#9aa3ad;
+  --bg:#e6e9ee;--surface:#ffffff;--ink:#0e1a2b;--ink-2:#22364f;--muted:#5b6878;
+  --rule:#d3d9e1;--rule-strong:#a7b2bf;--chip:#eef1f5;--zone:#f1f4f8;
+  --foreign:#0b2a55;--up:#d0021b;--down:#0047bb;--fill:#9aa3ad;
+  --acc:#0b2a55;--acc-ink:#ffffff;--hd-bg:#0b2a55;--hd-ink:#ffffff;--hd-sub:#b9c7dc;--line:#0b2a55;
+  --num:Consolas,"SF Mono",Menlo,"D2Coding","Pretendard Variable",monospace;
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --tabh:58px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0f1215;--surface:#171b20;--ink:#eef1f4;--ink-2:#b4bcc6;--muted:#8a939e;
-    --rule:#2a3038;--rule-strong:#3b434d;--chip:#232930;--zone:#1c2229;
-    --foreign:#3987e5;--up:#ec6a62;--down:#5596ee;--fill:#6c7581;
+    --bg:#0a0a0a;--surface:#111111;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+    --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
+    --foreign:#ffb000;--up:#ff4d4d;--down:#4da3ff;--fill:#6c6c6c;
+    --acc:#ffb000;--acc-ink:#000000;--hd-bg:#0a0a0a;--hd-ink:#ffb000;--hd-sub:#a37b2e;--line:#ffb000;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0f1215;--surface:#171b20;--ink:#eef1f4;--ink-2:#b4bcc6;--muted:#8a939e;
-  --rule:#2a3038;--rule-strong:#3b434d;--chip:#232930;--zone:#1c2229;
-  --foreign:#3987e5;--up:#ec6a62;--down:#5596ee;--fill:#6c7581;
+  --bg:#0a0a0a;--surface:#111111;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+  --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
+  --foreign:#ffb000;--up:#ff4d4d;--down:#4da3ff;--fill:#6c6c6c;
+  --acc:#ffb000;--acc-ink:#000000;--hd-bg:#0a0a0a;--hd-ink:#ffb000;--hd-sub:#a37b2e;--line:#ffb000;
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -163,3 +167,35 @@ input.tg:checked::after{left:21px}
 .tabbar a[aria-current="page"] svg{stroke-width:2.3}
 .toast{position:fixed;left:50%;bottom:calc(var(--tabh) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:999px;font-size:13.5px;z-index:9;max-width:calc(100% - 32px);text-align:center}
 @media (min-width:700px){ .tabbar{justify-content:center} .tabbar a{flex:0 0 110px} }
+
+/* ===== 단말기 디자인 규칙(2026-12-04) ===== */
+*,*::before,*::after{border-radius:0!important}
+input.tg,input.tg::after,.brand-dot{border-radius:999px!important}
+body{font-size:14.5px}
+.top{background:var(--hd-bg);color:var(--hd-ink);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:2px solid var(--acc)}
+.brand img{display:none}
+.brand{font-weight:700;font-size:18px}
+.stat{color:var(--hd-sub)}
+.stat.off{color:#ff8a80}
+.installbtn{background:transparent;color:var(--hd-ink);border-color:var(--hd-sub)}
+.card{border-color:var(--rule-strong)}
+.sec{font-size:15px;border-bottom:2px solid var(--acc);padding-bottom:2px;align-self:flex-start}
+.tag{color:var(--acc-ink);background:var(--acc);border-color:var(--acc)}
+.brief{border-top:2px solid var(--acc)}
+.cur .v,.readout .rv,.smbs .v,.result .big,.sum b,.cur .chg,.readout .rc,.smbs .chg,.inp input,.result dd{font-family:var(--num);letter-spacing:0}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chips button.on{border-color:var(--acc);color:var(--acc);background:var(--surface)}
+.btn{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule-strong)}
+input.tg:checked{background:var(--acc)}
+.inp:focus-within{border-color:var(--acc)}
+/* 시세 축은 0에서 시작하지 않아 선 아래 면은 칠하지 않음, 점선 대신 옅은 실선 */
+.chart .area{display:none}
+.chart .ln{stroke:var(--line)}
+.chart .cross circle{stroke:var(--line)}
+.chart .cross line{stroke-dasharray:none;stroke:var(--rule-strong)}
+.base{stroke-dasharray:none;stroke:var(--rule)}
+.tabbar{border-top:2px solid var(--acc)}
+.tabbar a[aria-current="page"]{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.toast{background:var(--acc);color:var(--acc-ink)}
+.themeseg{margin-top:2px}

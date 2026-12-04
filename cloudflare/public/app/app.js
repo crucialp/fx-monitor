@@ -17,6 +17,8 @@
   function f2(v) { return v.toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function f0(v) { return Math.round(v).toLocaleString("ko-KR"); }
   function sgn(d, f) { f = f || f1; return (d > 0 ? "+" : d < 0 ? "−" : "±") + f(Math.abs(d)); }
+  // 등락은 색만이 아니라 ▲▼ 도(2026-12-04, 사이트와 같은 규칙)
+  function arw(d, f) { f = f || f1; return (d > 0 ? "▲" : d < 0 ? "▼" : "±") + f(Math.abs(d)); }
   function cls(d) { return d > 0.0001 ? "up" : d < -0.0001 ? "dn" : "flat"; }
   function num(s) { var v = parseFloat(String(s).replace(/[,\s원%$¥€]/g, "")); return isFinite(v) ? v : NaN; }
   function kst(m) { var d = new Date((m + 540) * 60000); return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), wd: d.getUTCDay() }; }
@@ -75,7 +77,7 @@
       h += '<button type="button" class="card cur" data-c="' + c + '" aria-label="' + M.name + " " + f1(I.now) + "원, 06:00 대비 " + sgn(d) + '원. 차트 보기">' +
         '<span class="lab"><span>' + M.name + (M.sub ? " <small>" + M.sub + "</small>" : "") + "</span><small>" + hm(I.at) + "</small></span>" +
         '<span class="v">' + f1(I.now) + '<span class="u">원</span></span>' +
-        '<span class="chg ' + cls(d) + '">' + sgn(d) + " (" + sgn(pct, f2) + "%)</span>" + sparkSvg(I) + "</button>";
+        '<span class="chg ' + cls(d) + '">' + arw(d) + " (" + sgn(pct, f2) + "%)</span>" + sparkSvg(I) + "</button>";
     });
     $("cards").innerHTML = h;
   }
@@ -100,7 +102,7 @@
       var n = j.v.length; if (n < 2) return; smbsDone = Date.now();
       var d = j.v[n - 1] - j.v[n - 2];
       $("smbsV").textContent = f1(j.v[n - 1]); $("smbsD").textContent = j.d[n - 1].slice(5).replace("-", "/") + " 고시";
-      $("smbsC").className = "chg " + cls(d); $("smbsC").textContent = "전일 대비 " + sgn(d);
+      $("smbsC").className = "chg " + cls(d); $("smbsC").textContent = "전일 대비 " + arw(d);
       $("smbs").hidden = false;
     }).catch(function () {});
   }
@@ -235,7 +237,7 @@
     if (!CH) return;
     var S = CH.S, v = S.v[i], first = S.base != null ? S.base : S.v[0], d = v - first;
     $("roV").textContent = f1(v);
-    $("roC").className = "rc " + cls(d); $("roC").textContent = sgn(d) + " (" + sgn(d / first * 100, f2) + "%)";
+    $("roC").className = "rc " + cls(d); $("roC").textContent = arw(d) + " (" + sgn(d / first * 100, f2) + "%)";
     $("roT").textContent = tlabel(S.t[i]) + (S.w[i] ? " · Wise로 메움" : "") + (show ? "" : i === CH.n - 1 ? " · 최신" : "");
     var cr = $("chart").querySelector(".cross");
     if (!cr) return;
@@ -450,4 +452,18 @@
     var vid = localStorage.getItem("fx-vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("fx-vid", vid); }
     navigator.sendBeacon("/api/hit", JSON.stringify({ v: vid, r: document.referrer || "", o: localStorage.getItem("fx-owner") === "1" ? 1 : 0, w: screen.width || 0, p: standalone ? "app-installed" : "app" }));
   } catch (e) {}
+})();
+
+/* 화면 밝기 버튼(더보기): 사이트와 같은 저장값 fx-theme */
+(function () {
+  var seg = document.getElementById("themeSeg"); if (!seg) return;
+  function mark() { var t = document.documentElement.getAttribute("data-theme") || "auto"; [].forEach.call(seg.querySelectorAll("[data-th]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-th") === t)); }); }
+  mark();
+  seg.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-th]"); if (!b) return;
+    var t = b.getAttribute("data-th"), r = document.documentElement;
+    if (t === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t);
+    try { if (t === "auto") localStorage.removeItem("fx-theme"); else localStorage.setItem("fx-theme", t); } catch (x) {}
+    mark();
+  });
 })();
