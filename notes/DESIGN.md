@@ -1,6 +1,6 @@
 # 환율 조회·금리 모니터 디자인 규칙 (2026-12-04)
 
-2026-12-04부터 기본 디자인(`<html class="term">`). 적용: 환율 조회 1~5페이지(docs/index.html), 금리 모니터(rate-monitor docs/index.html, 같은 색을 자체 변수에 대응), 문의(public/contact/index.html, 환율 조회 CSS 블록 복사), ver2(build_v2 가 docs 를 그대로 씀). 밝기 선택은 localStorage `fx-theme` 하나를 세 화면이 같이 쓴다. 아직 안 맞춘 곳: 모바일 앱(/app/), 관리자 화면, ver2 커뮤니티. 밝게 = 인포맥스풍, 어둡게 = 블룸버그풍. 로고·이름은 쓰지 않는다.
+2026-12-04부터 기본 디자인(`<html class="term">`). 적용: 환율 조회 1~5페이지(docs/index.html), 금리 모니터(rate-monitor docs/index.html, 같은 색을 자체 변수에 대응), 문의(public/contact/index.html, 환율 조회 CSS 블록 복사), ver2(build_v2 가 docs 를 그대로 씀). 밝기 선택은 localStorage `fx-theme` 하나를 세 화면이 같이 쓴다. 모바일 앱(/app/app.css, 같은 토큰). 아직 안 맞춘 곳: 관리자 화면, ver2 커뮤니티. 밝게 = 인포맥스풍, 어둡게 = 블룸버그풍. 로고·이름은 쓰지 않는다.
 새 화면·문구를 만들 때 이 규칙에 맞는지 먼저 본다.
 
 ## 색
