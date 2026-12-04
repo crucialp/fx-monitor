@@ -194,7 +194,7 @@ def build_fx():
     <div class="rt-bar">
       <div class="head">
         <h2 id="rt2Title">실시간 달러/원</h2>
-        <p class="muted small">국제 외환시장 시세 · 한국 시간 기준 · 통화와 그래프 방식을 고르세요</p>
+        <p class="muted small">국제 외환시장 시세, 한국 시간</p>
         <div class="seg curseg" role="group" aria-label="통화">
           <button type="button" data-c2="usd" aria-pressed="true">달러/원</button>
           <button type="button" data-c2="jpy" aria-pressed="false">엔/원 <small>1엔당</small></button>
@@ -202,16 +202,16 @@ def build_fx():
         </div>
       </div>
       <div class="modes" role="radiogroup" aria-label="그래프 방식">
-        <label class="mode"><input type="radio" name="rtmode2" value="drag"><span><b>① 드래그로 보기</b><small>1분봉 · 확대·이동</small></span></label>
-        <label class="mode"><input type="radio" name="rtmode2" value="range"><span><b>② 기간 설정</b><small>1일·5일·1개월</small></span></label>
-        <label class="mode"><input type="radio" name="rtmode2" value="day" checked><span><b>③ 하루</b><small>오늘 흐름 한눈에</small></span></label>
+        <label class="mode"><input type="radio" name="rtmode2" value="drag"><span><b>드래그<span class="mlong"> 차트</span></b><small>1분봉, 확대·이동</small></span></label>
+        <label class="mode"><input type="radio" name="rtmode2" value="range"><span><b>기간</b><small>1일·5일·1개월</small></span></label>
+        <label class="mode"><input type="radio" name="rtmode2" value="day" checked><span><b>하루</b><small>오늘 1분 흐름</small></span></label>
       </div>
     </div>
     <div id="tv2quote" style="min-height:72px"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>
     <div class="mp2" data-mode="drag" hidden><p class="spec"><b>1분봉</b> · 끌어서 이동, 휠·두 손가락으로 확대. 위쪽 메뉴에서 봉 간격과 그래프 모양을 바꿀 수 있습니다.</p><div class="tvbox" style="height:560px" id="tv2drag"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div></div>
     <div class="mp2" data-mode="range" hidden><div class="ctl"><div class="seg" role="group" aria-label="기간"><button type="button" data-r2="1D">1일</button><button type="button" data-r2="5D" aria-pressed="true">5일</button><button type="button" data-r2="1M">1개월</button></div></div>
       <p class="spec">고른 기간 전체를 한 화면에 보여 줍니다. 봉 간격은 기간에 맞춰 자동으로 정해집니다.</p><div class="tvbox" style="height:520px" id="tv2range"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div></div>
-    <div class="mp2" data-mode="day"><p class="spec"><b>오늘 하루</b>의 1분 흐름을 화면 폭 전체에 그립니다.</p><div class="tvbox" style="height:460px" id="tv2day"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div></div>
+    <div class="mp2" data-mode="day"><p class="spec">1분 단위, 오늘.</p><div class="tvbox" style="height:460px" id="tv2day"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div></div>
     <h3 style="margin:22px 0 8px">주요 지표·금리 결정 (미국·한국·일본·유로존, 중요도 높음)</h3>
     <p class="muted small" style="margin:0 0 8px">발표 · 예상 · 이전 값, 한국 시간.</p>
     <div class="tvbox" style="height:560px" id="tv2cal"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>
