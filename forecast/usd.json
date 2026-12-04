@@ -1,7 +1,7 @@
 {
  "asof": "2026-12-02",
  "lede": "공개 출처에서 분기별 수치를 확인한 외국계 5곳과 국내 20곳의 원/달러 전망을 기관당 하나씩 모아 평균을 냈다. 10월 말~12월 초에 나온 새 전망으로 모두 바꿨고, 4Q26 평균은 외국계 1,335원·국내 1,331원으로 10월 표(1,364·1,366원)보다 30원 안팎 낮아졌다. 이제 최근 매매기준율(1,340원대)과 비슷한 수준에서 2027년 완만한 원화 강세를 그린다. 국내 은행·증권 14곳은 연합인포맥스 월말 설문(11/30·10/30), 증권사 6곳은 자체 보고서(2027 연간전망 5곳, iM증권 12/1 월간)다.",
- "lastFoot": "외국계 4곳(ING·MUFG·Westpac·OCBC)·국내 6곳 — 월말 설문은 3Q27까지만 묻는다",
+ "lastFoot": "외국계 4곳(ING·MUFG·Westpac·OCBC)·국내 6곳. 월말 설문은 3Q27까지만 묻는다",
  "inst": [
   {
    "n": "ING",
@@ -711,7 +711,7 @@
    "<b>외국계 시각.</b> ING는 인상 뒤 '2027년 말 1,275원도 다소 보수적', OCBC는 2027년 말 1,260원(<a href=\"https://www.fxstreet.com/news/korean-won-bank-of-korea-hikes-story-strong-ing-202611262112\" target=\"_blank\" rel=\"noopener\">FXStreet</a> · <a href=\"https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721\" target=\"_blank\" rel=\"noopener\">OCBC</a>)"
   ],
   "down": [
-   "<b>자금 흐름.</b> 하나증권 '흑자는 쌓여도 원화를 움직이는 건 자금의 방향' — 해외 투자 흐름으로 3Q27 1,375원(<a href=\"https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf\" target=\"_blank\" rel=\"noopener\">하나증권</a>). 신한투자도 2027년 말 1,390원(<a href=\"https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf\" target=\"_blank\" rel=\"noopener\">신한투자</a>)",
+   "<b>자금 흐름.</b> 하나증권 '흑자는 쌓여도 원화를 움직이는 건 자금의 방향', 해외 투자 흐름으로 3Q27 1,375원(<a href=\"https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf\" target=\"_blank\" rel=\"noopener\">하나증권</a>). 신한투자도 2027년 말 1,390원(<a href=\"https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf\" target=\"_blank\" rel=\"noopener\">신한투자</a>)",
    "<b>미 금리.</b> UOB는 연준 인상 사이클로 달러 강세를 전제해 1,370~1,390원 경로 유지(<a href=\"https://www.uobgroup.com/assets/web-resources/research/pdf/FXRM_261106.pdf\" target=\"_blank\" rel=\"noopener\">UOB</a>)",
    "<b>AI 자금 반전 위험.</b> TD증권은 AI 관련 흐름이 뒤집히면 1,400원 쪽 되돌림 가능(<a href=\"https://www.fxstreet.com/news/usd-krw-ai-linked-reversal-toward-1400-td-securities-202611101246\" target=\"_blank\" rel=\"noopener\">FXStreet</a>)"
   ]

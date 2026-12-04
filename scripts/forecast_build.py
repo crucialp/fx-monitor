@@ -115,7 +115,7 @@ def build(s, D, log=print):
     # ---- 2페이지 머리
     nf, nd = len(G["f"]), len(G["d"])
     p2intro = f'''    <div class="p2intro">
-      <div class="pagehead" style="padding-top:0"><span class="eyebrow">2페이지 · 전망 작성 기준일 {D["asof"]}</span><h2>원/달러 분기 전망 2027</h2></div>
+      <div class="pagehead" style="padding-top:0"><h2>원/달러 분기 전망 2027</h2><span class="muted small">전망 작성 기준일 {D["asof"]}</span></div>
       <p class="lede">{D["lede"]}</p>
       <div class="meta">
         <span>단위: 원/달러 (1달러당 원)</span>

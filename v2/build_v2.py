@@ -357,8 +357,8 @@ def build_fx():
     # ---------------- 4페이지: 자동 목록 화면은 그대로, 출처만 공식 기관 발표(v2/functions/api/news.js) ----------------
     a, b = cut(s, '  <main id="p4" data-page="4" hidden>', "  </main>")
     p4 = s[a:b]
-    p4 = rep(p4, '<span class="eyebrow">4페이지</span><h2>환율 뉴스</h2>', '<span class="eyebrow">4페이지</span><h2>환율 뉴스 · 공식 발표</h2>')
-    i = p4.index('<p class="muted small">연합뉴스 RSS에서 환율에 영향을')
+    p4 = rep(p4, '<h2>환율 뉴스</h2>', '<h2>환율 뉴스 · 공식 발표</h2>')
+    i = p4.index('<p class="muted small">연합뉴스 RSS에서 환율')
     j = p4.index("</p>", i) + 4
     p4 = p4[:i] + ('<p class="muted small">한국은행·미 연준·유럽중앙은행(ECB)의 보도자료와 연설을 자동으로 모아 분류합니다. 제목과 원문 링크만 보여 주며, '
                    '언론 기사는 아래 링크로 각 언론사·포털에서 보세요. 화면을 열어 두면 1분마다 새 발표를 확인합니다.</p>') + p4[j:]

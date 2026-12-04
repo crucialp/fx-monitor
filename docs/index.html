@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="term">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -494,7 +494,7 @@ td.corr{font-family:var(--font-num)}
 .brief-note{font-size:11.5px;color:var(--muted);max-width:none}
 
 /* ===================== 단말기 시안 (2026-12-04 사용자 "인포맥스·블룸버그처럼 클래식하게") =====================
-   주소에 ?design=term 이 있을 때만 <html class="term">. 밝게 = 인포맥스풍(흰 바탕·남색 머리줄·촘촘한 표),
+   2026-12-04 사용자 "기본값으로" → <html class="term"> 고정. 밝게 = 인포맥스풍(흰 바탕·남색 머리줄·촘촘한 표),
    어둡게 = 블룸버그풍(검정 바탕·주황 글자). 로고·이름은 쓰지 않고 분위기만. ?design=off 로 원래 화면. */
 html.term{
   --bg:#e6e9ee;--surface:#ffffff;--ink:#0e1a2b;--ink-2:#22364f;--muted:#5b6878;
@@ -558,15 +558,24 @@ html.term .legend{font-size:12px}
 html.term header.top{box-shadow:0 0 0 100vmax var(--hd-bg);clip-path:inset(0 -100vmax)}
 html.term nav.toc a{border-radius:0;border:1px solid var(--rule)}
 html.term .sw.line{border-top-color:var(--line)}
+
+/* ---- 전 페이지 공통(12/04 기본값 전환): 모서리 0, 큰 제목 줄임, 0 기준선만 실선 ---- */
+html.term *,html.term *::before,html.term *::after{border-radius:0!important}
+html.term :is(.nx-dot,.nx-badge,.brief-tog,.hov,.sw.f,.sw.d,.sw.b,.sw.dot,.sw.cu,.sw.cd){border-radius:50%!important}
+html.term .nx-badge{border-radius:9px!important}
+html.term .wn-box,html.term #tip,html.term .rtip{box-shadow:none}
+html.term main h2{font-size:18px;letter-spacing:0;line-height:1.35}
+html.term main h2:not(.inline){border-bottom:2px solid var(--acc);padding-bottom:3px;display:inline-block}
+html.term .pagehead{display:grid;gap:4px}
+html.term .zero{stroke-dasharray:none;opacity:.8}
+html.term .lede{font-size:14.5px}
 .themeseg{display:none}
 html.term .themeseg{display:flex;gap:0}
 html.term .themeseg button{border-radius:0;border-color:var(--hd-sub);color:var(--hd-ink);padding:3px 10px;font-size:12px;background:transparent}
 html.term .themeseg button+button{border-left:0}
 html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:var(--hd-bg);border-color:var(--hd-ink)}
 </style>
-<script>/* 단말기 시안: ?design=term 이면 켜고 이 브라우저에 기억, ?design=off 면 끔. 밝게/어둡게 선택(fx-theme)도 시안에서만 적용 */
-try{var q=(location.search.match(/[?&]design=(\w+)/)||[])[1];if(q==='term')localStorage.setItem('fx-design','term');if(q==='off')localStorage.removeItem('fx-design');
-if(localStorage.getItem('fx-design')==='term'){document.documentElement.classList.add('term');var th=localStorage.getItem('fx-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}}catch(e){}</script>
+<script>/* 화면 밝기: 머리줄 '자동·밝게·어둡게' 선택(fx-theme)을 먼저 적용해 깜빡임을 막는다 */try{var th=localStorage.getItem('fx-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}catch(e){}</script>
 </head>
 <body>
 <style>
@@ -732,7 +741,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
     <div class="c2bar"><div class="seg curseg" role="group" aria-label="2페이지 통화" id="c2Seg"><button type="button" data-c2="usd" aria-pressed="true">달러/원</button><button type="button" data-c2="jpy" aria-pressed="false">달러/엔</button><button type="button" data-c2="eur" aria-pressed="false">유로/달러</button></div><span class="muted small">기관 분기 전망을 모은 통화를 고르세요 · 미국채 10년 전망은 <a href="/rates/#forecast">금리 모니터 › 금리 전망</a></span></div>
 <!--FC:p2intro-->
     <div class="p2intro">
-      <div class="pagehead" style="padding-top:0"><span class="eyebrow">2페이지 · 전망 작성 기준일 2026-12-02</span><h2>원/달러 분기 전망 2027</h2></div>
+      <div class="pagehead" style="padding-top:0"><h2>원/달러 분기 전망 2027</h2><span class="muted small">전망 작성 기준일 2026-12-02</span></div>
       <p class="lede">공개 출처에서 분기별 수치를 확인한 외국계 5곳과 국내 20곳의 원/달러 전망을 기관당 하나씩 모아 평균을 냈다. 10월 말~12월 초에 나온 새 전망으로 모두 바꿨고, 4Q26 평균은 외국계 1,335원·국내 1,331원으로 10월 표(1,364·1,366원)보다 30원 안팎 낮아졌다. 이제 최근 매매기준율(1,340원대)과 비슷한 수준에서 2027년 완만한 원화 강세를 그린다. 국내 은행·증권 14곳은 연합인포맥스 월말 설문(11/30·10/30), 증권사 6곳은 자체 보고서(2027 연간전망 5곳, iM증권 12/1 월간)다.</p>
       <div class="meta">
         <span>단위: 원/달러 (1달러당 원)</span>
@@ -762,7 +771,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
         <span class="k"><span class="sw f"></span>외국계 (4곳)</span><span class="v">1,284</span>
         <span class="k"><span class="sw d"></span>국내 (6곳)</span><span class="v">1,324</span>
       </div>
-      <span class="foot">외국계 4곳(ING·MUFG·Westpac·OCBC)·국내 6곳 — 월말 설문은 3Q27까지만 묻는다</span>
+      <span class="foot">외국계 4곳(ING·MUFG·Westpac·OCBC)·국내 6곳. 월말 설문은 3Q27까지만 묻는다</span>
     </div>
 <!--/FC:stats-->
   </div>
@@ -916,7 +925,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
       <div class="card">
         <h3 style="margin-bottom:10px">원화 약세(달러 강세) 요인</h3>
         <ul class="plain">
-          <li><b>자금 흐름.</b> 하나증권 '흑자는 쌓여도 원화를 움직이는 건 자금의 방향' — 해외 투자 흐름으로 3Q27 1,375원(<a href="https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf" target="_blank" rel="noopener">하나증권</a>). 신한투자도 2027년 말 1,390원(<a href="https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf" target="_blank" rel="noopener">신한투자</a>)</li>
+          <li><b>자금 흐름.</b> 하나증권 '흑자는 쌓여도 원화를 움직이는 건 자금의 방향', 해외 투자 흐름으로 3Q27 1,375원(<a href="https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf" target="_blank" rel="noopener">하나증권</a>). 신한투자도 2027년 말 1,390원(<a href="https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf" target="_blank" rel="noopener">신한투자</a>)</li>
           <li><b>미 금리.</b> UOB는 연준 인상 사이클로 달러 강세를 전제해 1,370~1,390원 경로 유지(<a href="https://www.uobgroup.com/assets/web-resources/research/pdf/FXRM_261106.pdf" target="_blank" rel="noopener">UOB</a>)</li>
           <li><b>AI 자금 반전 위험.</b> TD증권은 AI 관련 흐름이 뒤집히면 1,400원 쪽 되돌림 가능(<a href="https://www.fxstreet.com/news/usd-krw-ai-linked-reversal-toward-1400-td-securities-202611101246" target="_blank" rel="noopener">FXStreet</a>)</li>
         </ul>
@@ -932,7 +941,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
   </main>
 
   <main id="p3" data-page="3" hidden>
-    <div class="pagehead"><span class="eyebrow">3페이지</span><h2>기관별 상세·출처</h2><p class="muted small">평균 계산에 쓴 기관별 수치와 원문 링크, 분기 형식이 아닌 집계, 평균에서 뺀 자료, 산출 기준을 모았다.</p></div>
+    <div class="pagehead"><h2>기관별 상세·출처</h2><p class="muted small">평균에 쓴 기관별 수치와 원문 링크, 집계, 평균에서 뺀 자료, 산출 기준.</p></div>
 
   <!-- ============ 외국계 ============ -->
 <!--FC:p3-->
@@ -1150,7 +1159,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
   </main>
 
   <main id="p4" data-page="4" hidden>
-    <div class="pagehead"><span class="eyebrow">4페이지</span><h2>환율 뉴스</h2><p class="muted small">연합뉴스 RSS에서 환율에 영향을 줄 수 있는 기사를 자동으로 모읍니다. 연합뉴스는 비상업적 블로그·개인 용도의 RSS 이용을 허용하며, 이 사이트는 광고 없는 비상업 운영입니다. 기사를 누르면 제목·기자와 RSS에 실린 첫 줄을 보여 주고, 전문은 연합뉴스 원문에서 보세요. 화면을 열어 두면 1분마다 새 기사를 확인합니다.</p></div>
+    <div class="pagehead"><h2>환율 뉴스</h2><p class="muted small">연합뉴스 RSS에서 환율 관련 기사를 1분마다 모읍니다. 기사를 누르면 RSS에 실린 첫 줄까지 보이고, 전문은 연합뉴스에서 읽습니다. 연합뉴스는 비상업 용도의 RSS 이용을 허용하며 이 사이트는 광고 없이 운영합니다.</p></div>
     <section id="news" style="padding-top:16px">
       <div class="nx-toolbar">
         <input type="search" class="nx-search" id="nq" placeholder="제목 검색 (예: 외환-마감)" aria-label="제목 검색">
@@ -1176,7 +1185,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
   </main>
 
   <main id="p5" data-page="5" hidden>
-    <div class="pagehead"><span class="eyebrow">5페이지</span><h2>비교 차트</h2><p class="muted small">환율·주가·원자재와 한국·미국·일본·유로·영국의 정책금리·국채 금리, 금리차까지 골라 한 그래프에서 비교합니다. 한 번에 6개까지 고를 수 있고, 그래프는 그림(PNG)으로, 값은 엑셀에서 여는 표(CSV)로 저장할 수 있습니다.</p></div>
+    <div class="pagehead"><h2>비교 차트</h2><p class="muted small">환율, 주가, 원자재, 5개 지역 금리와 금리차 가운데 6개까지 골라 한 그래프에 겹쳐 봅니다. 그림(PNG)과 표(CSV)로 저장할 수 있습니다.</p></div>
     <section id="cmp" style="padding-top:16px">
       <div class="ctl">
         <span class="cmp-label">빠른 선택</span>
@@ -1728,7 +1737,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
         +(hasD?'<span class="k"><span class="sw d"></span>국내 ('+(SD[q]?SD[q].n:0)+'곳)</span><span class="v">'+(SD[q]?CF.ff(SD[q].mean):"–")+'</span>':'')+'</div>';
     }
     var gap=function(q){return (SF[q]?'최근 값보다 외국계 '+sg(SF[q].mean-Lv,CF.dd)+CF.u:'')+(SD[q]?' · 국내 '+sg(SD[q].mean-Lv,CF.dd)+CF.u:'')};
-    var top='<div class="p2intro"><div class="pagehead" style="padding-top:0"><span class="eyebrow">2페이지 · 전망 작성 기준일 '+esc(X.asof)+'</span><h2>'+esc(X.title)+' 분기 전망 2027</h2></div>'
+    var top='<div class="p2intro"><div class="pagehead" style="padding-top:0"><h2>'+esc(X.title)+' 분기 전망 2027</h2><span class="muted small">전망 작성 기준일 '+esc(X.asof)+'</span></div>'
       +'<p class="lede">공개 출처에서 분기별 수치를 확인한 외국계 '+nf+'곳'+(nd?'과 국내 '+nd+'곳':'')+'의 '+esc(X.title)+' 전망을 기관당 하나씩 모아 평균을 냈다. '
       +(SF[li]?QL[li]+' 외국계 평균은 '+CF.ff(SF[li].mean)+(/[036]$/.test(CF.ff(SF[li].mean))?'으로':'로')+' 최근('+Ld+', '+CF.fa(Lv)+')보다 '+DIRF[c](SF[li].mean-Lv)+' 쪽이다. ':'')+(X.lede||'')+'</p>'
       +'<div class="meta"><span>단위: '+esc(X.unit)+'</span><span>'+(X.srcMeta?esc(X.srcMeta):'환율 기준: 한국은행 ECOS 731Y002 주요국 통화의 대미달러 환율')+'</span><span>평균 대상: '+esc(X.since)+' 이후 발표된 분기별 수치</span></div></div>'
@@ -2445,7 +2454,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
     else if(run&&!pr)h+='<div class="muted">마지막 실행 '+upHM(Date.parse(run.created))+' · '+(run.conclusion==="success"?"완료 (승인 대기 초안 없음 = 전망 변동 없음 또는 이미 처리함)":"실패")+'</div>';
     else if(!run)h+='<div class="muted">아직 실행된 적 없음 (GitHub 에 Claude 토큰을 등록하면 다음 예약 시각부터 실행)</div>';
     if(pr){
-      h+='<div><b>승인 대기 초안</b> — '+esc(pr.title)+'</div>'+
+      h+='<div><b>승인 대기 초안</b> '+esc(pr.title)+'</div>'+
         '<p class="sum">'+upLink(pr.body||"(요약 없음)")+'</p>'+
         '<div class="row"><button type="button" class="go" data-ra="approve" data-n="'+esc(pr.n)+'">승인하고 반영</button><button type="button" data-ra="reject" data-n="'+esc(pr.n)+'">거절</button><span class="muted">승인하면 3~5분 뒤 2·3페이지에 반영됩니다</span></div>';
     }
@@ -2962,41 +2971,41 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
 (function(){
   var WN=[
     {id:"2026-12-02-news-open",date:"2026.12.02",pop:false,title:"뉴스를 누르면 그 자리에서 펼쳐집니다",sub:"4페이지 뉴스에서 기사를 누르면 바로 원문 사이트로 넘어가지 않고, 제목·기자·첫 줄을 먼저 보여 줍니다.",
-     items:["<b>펼친 칸</b> — 제목, 기자, 송고 시각, 연합뉴스 RSS가 제공하는 첫 줄",
-            "<b>전문</b> — 저작권 때문에 옮겨 싣지 않습니다. '원문 보기'로 연합뉴스에서 읽어 주세요"]},
+     items:["<b>펼친 칸</b> 제목, 기자, 송고 시각, 연합뉴스 RSS가 제공하는 첫 줄",
+            "<b>전문</b> 저작권 때문에 옮겨 싣지 않습니다. '원문 보기'로 연합뉴스에서 읽어 주세요"]},
     {id:"2026-12-02-ust-move",date:"2026.12.02",pop:false,title:"미국채 10년 전망은 금리 모니터로 옮겼습니다",sub:"환율 전망(2페이지)에는 환율만 남기고, 미국채 10년 기관 전망은 금리 모니터의 '금리 전망' 화면에서 봅니다.",
-     items:["<b>금리 모니터 › 금리 전망</b> — 미국채 10년 표가 기관 14곳의 4Q26~4Q27 분기 경로(외국계·국내·설문)와 중앙값으로 바뀜",
-            "<b>2페이지</b> — 달러/원·달러/엔·유로/달러만"],
+     items:["<b>금리 모니터 › 금리 전망</b> 미국채 10년 표가 기관 14곳의 4Q26~4Q27 분기 경로(외국계·국내·설문)와 중앙값으로 바뀜",
+            "<b>2페이지</b> 달러/원·달러/엔·유로/달러만"],
      go:{href:"/rates/#forecast",text:"금리 전망 열기"}},
     {id:"2026-11-30-contact-i18n",date:"2026.11.30",title:"문의 화면이 접속한 나라 언어로 나옵니다",sub:"해외에서도 문의를 보낼 수 있게, 문의·건의사항 화면을 접속한 나라에 맞는 언어로 보여 줍니다. 따로 고르는 칸은 없습니다.",
      items:["<b>한국</b> 한국어 · <b>일본</b> 日本語 · <b>중국</b> 简体中文 · <b>대만·홍콩·마카오</b> 繁體中文 · <b>그 밖의 나라</b> English",
-            "<b>해외에 계신 한국어 사용자</b> — 브라우저 언어가 한국어면 어디서 접속해도 한국어 화면",
-            "<b>오류 안내까지 같은 언어</b> — 동의 체크를 빠뜨리는 등 보낼 수 없을 때의 안내도 화면 언어로 나옵니다"],
+            "<b>해외에 계신 한국어 사용자</b> 브라우저 언어가 한국어면 어디서 접속해도 한국어 화면",
+            "<b>오류 안내까지 같은 언어</b> 동의 체크를 빠뜨리는 등 보낼 수 없을 때의 안내도 화면 언어로 나옵니다"],
      go:{href:"/contact/",text:"문의 화면 열기"}},
     {id:"2026-11-30-usdfc",date:"2026.11.30",title:"원/달러 기관 전망을 11월 자료로 바꿨습니다",sub:"10월 중순 자료에 머물러 있던 2·3페이지 원/달러 전망을 10월 말~11월에 나온 전망으로 모두 바꿨습니다.",
-     items:["<b>국내 20곳</b> — 연합인포맥스 월말 설문(11/30·10/30) 은행·증권 14곳, 증권사 2027 연간전망 6곳(메리츠·신한투자·하나·유안타·교보·한화)",
-            "<b>외국계 5곳</b> — ING(11/12)·MUFG(11/2)·UOB(11/6)·Westpac(11/13)·OCBC(11/2)",
-            "<b>기관 목록 고정 안 함</b> — 기준일에서 36일 넘은 전망은 자동으로 빠지고 새로 나온 기관이 들어옵니다. 4Q26 평균은 외국계 1,335원·국내 1,331원(10월 표보다 30원 안팎 낮음)",
-            "<b>블룸버그 컨센서스</b> — 11월 이후 공개 인용이 없어 9/30 값은 참고로만 표에 두고 그래프에서 내렸습니다"],
+     items:["<b>국내 20곳</b> 연합인포맥스 월말 설문(11/30·10/30) 은행·증권 14곳, 증권사 2027 연간전망 6곳(메리츠·신한투자·하나·유안타·교보·한화)",
+            "<b>외국계 5곳</b> ING(11/12)·MUFG(11/2)·UOB(11/6)·Westpac(11/13)·OCBC(11/2)",
+            "<b>기관 목록 고정 안 함</b> 기준일에서 36일 넘은 전망은 자동으로 빠지고 새로 나온 기관이 들어옵니다. 4Q26 평균은 외국계 1,335원·국내 1,331원(10월 표보다 30원 안팎 낮음)",
+            "<b>블룸버그 컨센서스</b> 11월 이후 공개 인용이 없어 9/30 값은 참고로만 표에 두고 그래프에서 내렸습니다"],
      go:{href:"#p2",text:"원/달러 전망 보기",c2:"usd"}},
     {id:"2026-11-23-ust",date:"2026.11.23",title:"2페이지에 미국채 10년 전망이 들어왔습니다",sub:"추이·전망에서 '미국채 10년'을 고르면 금리 추이와 국내외 기관의 분기 전망을 함께 볼 수 있습니다.",
-     items:["<b>금리 추이</b> — 미 재무부 고시 10년 만기 국채 수익률(일별, 2006년~)",
-            "<b>기관 분기 전망</b> — 외국계 6곳(ING·코메르츠방크·UOB·Westpac·SEB·DBS), 국내 5곳(유진·하나·교보·SK·한화) 평균과 기관별 수치·원문 링크",
-            "<b>미국 전문가 설문</b> — 필라델피아 연은 SPF(29명 중간값)와 비교"],
+     items:["<b>금리 추이</b> 미 재무부 고시 10년 만기 국채 수익률(일별, 2006년~)",
+            "<b>기관 분기 전망</b> 외국계 6곳(ING·코메르츠방크·UOB·Westpac·SEB·DBS), 국내 5곳(유진·하나·교보·SK·한화) 평균과 기관별 수치·원문 링크",
+            "<b>미국 전문가 설문</b> 필라델피아 연은 SPF(29명 중간값)와 비교"],
      go:{href:"#p2",text:"미국채 10년 전망 보기",c2:"ust10"}},
     {id:"2026-11-20-app",date:"2026.11.20",title:"모바일 앱이 나왔습니다",sub:"휴대폰 홈 화면에 설치해 앱처럼 쓰고, 원하는 환율이 되면 알림을 받을 수 있습니다.",
-     items:["<b>시세</b> — 달러·엔·유로/원 현재가와 06:00 대비 변동, 오늘의 브리핑, 매매기준율을 한 화면에",
-            "<b>차트</b> — 하루·3일(1분)부터 1개월·1년·10년까지, 손가락으로 짚으면 그 시각의 값",
-            "<b>환전 계산기</b> — 은행 수수료율과 환율 우대(%)를 넣으면 실제 필요한·받는 금액",
-            "<b>알림</b> — 목표 환율 도달, 1시간 급변, 평일 아침 8:30 요약을 휴대폰 알림으로(가입 없음)",
-            "<b>설치</b> — 안드로이드는 크롬 메뉴 → 앱 설치, 아이폰은 사파리 공유 → 홈 화면에 추가"],
+     items:["<b>시세</b> 달러·엔·유로/원 현재가와 06:00 대비 변동, 오늘의 브리핑, 매매기준율을 한 화면에",
+            "<b>차트</b> 하루·3일(1분)부터 1개월·1년·10년까지, 손가락으로 짚으면 그 시각의 값",
+            "<b>환전 계산기</b> 은행 수수료율과 환율 우대(%)를 넣으면 실제 필요한·받는 금액",
+            "<b>알림</b> 목표 환율 도달, 1시간 급변, 평일 아침 8:30 요약을 휴대폰 알림으로(가입 없음)",
+            "<b>설치</b> 안드로이드는 크롬 메뉴 → 앱 설치, 아이폰은 사파리 공유 → 홈 화면에 추가"],
      go:{href:"/app/",text:"모바일 앱 열기"}},
     {id:"2026-11-18-cmp",date:"2026.11.18",title:"비교 차트에 금리·주가가 들어왔습니다",sub:"5페이지 '비교 차트'에서 지표를 골라 그래프로 비교하고, 그림과 표로 저장할 수 있습니다.",
-     items:["<b>지표 47개</b>를 6개까지 골라 한 그래프에서 비교 — 환율에 더해 코스피·S&P 500·금·유가 같은 주가·원자재, 한국·미국·일본·유로·영국의 정책금리와 국채 금리, 한미 금리차",
-            "<b>보기 3가지</b> — 기간 시작 대비 변화(%·%p), 실제 값을 한 그림에(두 축), 지표별 칸 나눔 · 기간은 1일부터 20년까지",
-            "<b>그림 저장·복사</b> — 제목·범례·출처가 들어간 흰 바탕 PNG라 보고서·메신저에 바로 붙여 쓸 수 있습니다",
-            "<b>표 저장·복사</b> — 날짜별 값을 엑셀에서 여는 표(CSV)로 받거나 그대로 복사해 붙여 넣기",
-            "<b>링크 복사·내 조합 저장</b> — 고른 조합을 링크로 보내거나, 자주 보는 조합을 버튼으로 저장"],
+     items:["<b>지표 47개</b>를 6개까지 골라 한 그래프에서 비교. 환율에 더해 코스피·S&P 500·금·유가 같은 주가·원자재, 한국·미국·일본·유로·영국의 정책금리와 국채 금리, 한미 금리차",
+            "<b>보기 3가지</b> 기간 시작 대비 변화(%·%p), 실제 값을 한 그림에(두 축), 지표별 칸 나눔 · 기간은 1일부터 20년까지",
+            "<b>그림 저장·복사</b> 제목·범례·출처가 들어간 흰 바탕 PNG라 보고서·메신저에 바로 붙여 쓸 수 있습니다",
+            "<b>표 저장·복사</b> 날짜별 값을 엑셀에서 여는 표(CSV)로 받거나 그대로 복사해 붙여 넣기",
+            "<b>링크 복사·내 조합 저장</b> 고른 조합을 링크로 보내거나, 자주 보는 조합을 버튼으로 저장"],
      go:{href:"#p5",text:"비교 차트 열어 보기"}},
     {id:"2026-11-17",date:"2026.11.17",title:"엔·유로 전망과 통화별 브리핑",
      items:["2페이지 추이·전망에 <b>달러/엔·유로/달러</b> 국내외 기관 분기 전망 추가",
@@ -3004,7 +3013,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
             "상승·하락 요인에 <b>(외신)</b> 해외 속보 제목을 원문 링크와 함께 표시",
             "사이트 맨 위 바에 <b>문의·건의사항</b> 창구"]},
     {id:"2026-11-16",date:"2026.11.16",title:"오늘의 브리핑",
-     items:["1페이지 맨 위에 '오늘의 브리핑' — 지금 환율 흐름과 함께 움직인 상승·하락 요인을 문장으로(1분마다 갱신)"]}
+     items:["1페이지 맨 위에 '오늘의 브리핑'. 지금 환율 흐름과 함께 움직인 상승·하락 요인을 문장으로(1분마다 갱신)"]}
   ];
   var KEY="fx-wn-hide", DAYS=1, cur=WN[0], box=document.getElementById("wn"), last=null;
   function today(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
