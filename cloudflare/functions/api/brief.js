@@ -93,7 +93,13 @@ function surprises(evs, now, ccs) {
     const a = parseFloat(String(e.actual).replace(/[,%K]/g, "")), f = parseFloat(String(e.forecast).replace(/[,%K]/g, ""));
     if (!Number.isFinite(a) || !Number.isFinite(f) || a === f) continue;
     const hawk = (a > f ? 1 : -1) * HAWK_UP[e.k], lab = e.label.replace(/\(.*$/, "");
-    out.push({ hawk, short: `${lab} 예상 ${a > f ? "상회" : "하회"}`, text: `${e.label} 예상보다 ${a > f ? "높음" : "낮음"}(${e.actual}, 예상 ${e.forecast})` });
+    // 2026-12-04 사용자: "실업수당 청구 예상보다 낮음"을 고용 둔화로 읽음 → 건수 지표는 많음/적음, 뒤에 뜻(고용 양호·둔화 등)을 붙인다
+    const cnt = e.k === "claims" || e.k === "nfp", hi = a > f;
+    const cmp = cnt ? (hi ? "많음" : "적음") : (hi ? "높음" : "낮음");
+    const MEAN = { claims: ["고용 둔화", "고용 양호"], unemp: ["고용 둔화", "고용 양호"], nfp: ["고용 양호", "고용 둔화"], gdp: ["성장 양호", "성장 둔화"],
+      cpi: ["물가 압력", "물가 둔화"], ppi: ["물가 압력", "물가 둔화"], pce: ["물가 압력", "물가 둔화"], rate: ["긴축", "완화"] }[e.k];
+    const mean = MEAN ? ` → ${MEAN[hi ? 0 : 1]}` : "";
+    out.push({ hawk, short: `${lab} 예상 ${hi ? "상회" : "하회"}`, text: `${e.label} 예상보다 ${cmp}(${e.actual}, 예상 ${e.forecast})${mean}` });
   }
   return out;
 }
@@ -357,6 +363,6 @@ async function build(origin, k, c) {
 export const onRequestGet = (ctx) => {
   const u = new URL(ctx.request.url), origin = u.origin, k = u.searchParams.get("k") || "fx", c = u.searchParams.get("c") || "usd";
   if ((k !== "fx" && k !== "rate") || !["usd", "jpy", "eur"].includes(c)) return new Response("Not Found", { status: 404 });
-  return cached(ctx, `brief-v15-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
+  return cached(ctx, `brief-v16-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
 };
 export const onRequestOptions = options;

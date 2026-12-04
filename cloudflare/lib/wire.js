@@ -36,7 +36,7 @@ async function getFeed([src, url]) {
 
 // 모든 피드(3분 엣지 캐시: 환율·금리 브리핑이 같이 씀). 하나가 실패해도 나머지로
 export async function wireItems() {
-  const cache = caches.default, key = new Request("https://cache.usdkrw.local/wire-v1");
+  const cache = caches.default, key = new Request("https://cache.usdkrw.local/wire-v2");
   const hit = await cache.match(key);
   if (hit) return hit.json();
   const got = await Promise.all(FEEDS.map((f) => getFeed(f).catch(() => [])));
@@ -50,9 +50,9 @@ const UP = "(?:rise[sn]?|rising|rose|climb(?:s|ed|ing)?|jump(?:s|ed)?|surg(?:e|e
 const DOWN = "(?:fall(?:s|ing)?|fell|drop(?:s|ped)?|slid(?:e|es)?|slip(?:s|ped)?|declin(?:e|es|ed)|weaken(?:s|ed)?|lower|retreat(?:s|ed)?|eas(?:e|es|ed)|tumbl(?:e|es|ed)|plung(?:e|es|ed)|sink(?:s)?|sank|slump(?:s|ed)?|extends? losses|(?:hits?|at|near|to) (?:a |an |its |fresh |new )?(?:[\\w-]+ )?(?:lows?|weakest(?: level)?))";
 // 주어 뒤 35자 안의 동사(문장 부호에서 끊되 숫자 속 '.'은 건너뜀)
 const near = (subj, verbs) => new RegExp(`(?:${subj})(?:[^.;:!?]|\\.(?=\\d)){0,35}?\\b${verbs}\\b`, "i");
-const FOREIGN = /\b(uk|u\.k\.|britain|british|japan(?:ese)?|tokyo|australia(?:n)?|rba|canad(?:a|ian)|euro ?zone|ecb|german(?:y)?|france|french|china|chinese|new zealand|rbnz|swiss|switzerland|india(?:n)?|brazil|mexic(?:o|an)|turk(?:ey|ish)|israel|norw(?:ay|egian)|swed(?:en|ish)|spain|spanish|ital(?:y|ian)|korea(?:n)?|taiwan|bank of england|boe)\b/i;
-// "Nigerian Inflation" 처럼 나라 형용사가 붙은 지표(미국 제외)
-const NATADJ = /\b(?!American\b)[A-Z][a-z]+(?:ian|ese|ish|ean|i)\s+(?:[Ii]nflation|CPI|[Cc]onsumer [Pp]rices|GDP|[Ee]conomy|[Jj]obs|[Uu]nemployment|[Pp]ayrolls|[Ee]xports)/;
+const FOREIGN = /\b(uk|u\.k\.|britain|british|japan(?:ese)?|tokyo|australia(?:n)?|rba|canad(?:a|ian)|euro ?zone|ecb|german(?:y)?|france|french|china|chinese|new zealand|rbnz|swiss|switzerland|india(?:n)?|brazil|mexic(?:o|an)|turk(?:ey|ish)|israel|norw(?:ay|egian)|swed(?:en|ish)|spain|spanish|ital(?:y|ian)|korea(?:n)?|taiwan|bank of england|boe|philippin(?:e|es)|manila|indonesia(?:n)?|thai(?:land)?|vietnam(?:ese)?|malaysia(?:n)?|singapore(?:an)?|south africa(?:n)?|nigeria(?:n)?|kenya(?:n)?|egypt(?:ian)?|russia(?:n)?|poland|polish|hungar(?:y|ian)|czech|chile(?:an)?|colombia(?:n)?|peru(?:vian)?|argentin(?:a|e|ian)|saudi|pakistan(?:i)?)\b/i;   // 12/04 필리핀 물가 기사가 '미국 물가 둔화'로 들어가 나라 추가
+// "Nigerian Inflation"·"Philippine Inflation" 처럼 나라 형용사가 붙은 지표(미국 제외)
+const NATADJ = /\b(?!American\b)[A-Z][a-z]+(?:ian|ese|ish|ean|ine|i)\s+(?:[Ii]nflation|CPI|[Cc]onsumer [Pp]rices|GDP|[Ee]conomy|[Jj]obs|[Uu]nemployment|[Pp]ayrolls|[Ee]xports)/;
 const OTHER_DOLLAR = /\b(australian|aussie|new zealand|nz|kiwi|canadian|loonie|singapore|taiwan(?:ese)?|hong kong)\s+dollars?\b/gi;
 const HAWK = "(?:hikes?|hiking|hiked|raise rates|raising rates|rate (?:increases?|rises?|rising)|increas(?:e|ing) rates|rates? (?:to )?rise|rise in rates|tighten(?:ing)?|tighter policy|hawkish|higher for longer|more restricti(?:on|ve)|get to restrictive|higher (?:market )?borrowing costs)";
 const DOVE = "(?:cuts?|cutting|easing|ease policy|dovish|lower rates|rate reductions?)";
@@ -101,10 +101,13 @@ function classify(title) {
       const k = KIND.find(([re]) => re.test(h));
       if (k) {
         const hi = parseFloat(AF[1]) > parseFloat(AF[2]), hawk = (hi ? 1 : -1) * k[2];
-        return { cat: "data", w: 0.9, fx: hawk, kr: hawk, ko: `미국 ${k[1]} 예상 ${hi ? "상회" : "하회"}(${AF[1]}, 예상 ${AF[2]})` };
+        // 12/04: 실업 지표는 '하회'가 고용 둔화로 읽히기 쉬워 뜻을 붙인다(매파=달러 강세 쪽이면 양호·압력)
+        const mean = /고용|실업/.test(k[1]) ? (hawk > 0 ? "고용 양호" : "고용 둔화") : /물가/.test(k[1]) ? (hawk > 0 ? "물가 압력" : "물가 둔화") : (hawk > 0 ? "경기 양호" : "경기 둔화");
+        return { cat: "data", w: 0.9, fx: hawk, kr: hawk, ko: `미국 ${k[1]} 예상 ${hi ? "상회" : "하회"}(${AF[1]}, 예상 ${AF[2]}) → ${mean}` };
       }
     }
-    const HOT = "(?:hotter|(?:higher|more) than expected|above (?:expectations|forecasts?|estimates)|beats?|tops?|accelerat\\w*|jumps?|surges?|rises? more|heats? up|broaden\\w*|sticky)";
+    // "Cools More Than Expected" 를 '높음'으로 읽던 버그(12/04): 'more than expected' 는 오르는 동사와 붙을 때만 HOT
+    const HOT = "(?:hotter|higher than expected|(?:rises?|rose|climbs?|increases?|jumps?|accelerates?|gains?) more than expected|above (?:expectations|forecasts?|estimates)|beats?|tops?|accelerat\\w*|jumps?|surges?|rises? more|heats? up|broaden\\w*|sticky)";
     const COOL = "(?:cool(?:s|er|ed|ing)?|softer|slow(?:s|ed|er)?|below (?:expectations|forecasts?|estimates)|(?:lower|less) than expected|eas(?:e|es|ed)|miss(?:es|ed)?|decelerat\\w*)";
     const INF = "inflation|\\bcpi\\b|\\bpce\\b|\\bppi\\b|core prices|consumer prices";
     if (near(INF, HOT).test(h)) return { cat: "data", w: 0.9, fx: 1, kr: 1, ko: "미국 물가 예상보다 높음" };
@@ -144,8 +147,8 @@ function classify(title) {
   // 원자재·위험 선호
   if (/hormuz|tanker|pipeline|refiner(?:y|ies)|oil field|opec\+?/i.test(h) && /attack|fire|mine|seiz|disrupt|outage|halt|shut|cut (?:output|production)|strike/i.test(h)) return { cat: "oil", w: 0.75, fx: 1, kr: 1, ko: "원유 공급 차질" };
   if (/(?:bearish|bullish) on (?:oil|crude)/i.test(h)) { d = /bullish/i.test(h) ? 1 : -1; return { cat: "oil", w: 0.6, fx: d, kr: d, ko: d > 0 ? "유가 상승 전망" : "유가 하락 전망" }; }
-  // 팜유·대두유 같은 식용유는 원유 가격이 아님
-  if ((d = dir(h.replace(/\b(?:palm|vegetable|cooking|edible|soy(?:bean)?|canola|rapeseed|sunflower|olive|fish|castor|essential|seed)\s+oils?\b/gi, ""), "\\boil\\b|crude|brent|\\bwti\\b"))) return { cat: "oil", w: 0.7, fx: d, kr: d, ko: d > 0 ? "국제유가 상승" : "국제유가 하락" };
+  // 팜유·대두유 같은 식용유는 원유 가격이 아님. 다른 나라 지표 기사 속 원인("Philippine Inflation Eases ... Oil Retreat")도 유가 소식으로 안 봄(12/04)
+  if (!NATADJ.test(h) && (d = dir(h.replace(/\b(?:palm|vegetable|cooking|edible|soy(?:bean)?|canola|rapeseed|sunflower|olive|fish|castor|essential|seed)\s+oils?\b/gi, ""), "\\boil\\b|crude|brent|\\bwti\\b"))) return { cat: "oil", w: 0.7, fx: d, kr: d, ko: d > 0 ? "국제유가 상승" : "국제유가 하락" };
   const EQ = "stocks|equities|wall street|nasdaq|s&p(?: 500)?|\\bdow\\b|kospi|nikkei|chipmakers|stock market";
   if (new RegExp(`(?:${EQ}|stock)[^.;:!?]{0,35}?\\b(?:sell-?off|rout|under pressure|losses|crash|bloodbath|slump|tumble|plunge|dump(?:s|ed)?|selling pressure)`, "i").test(h) || near(EQ, DOWN).test(h))
     return { cat: "risk", w: 0.7, fx: 1, kr: -1, ko: "위험회피(주가 약세)" };
