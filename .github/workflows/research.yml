@@ -46,7 +46,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           claude -p "$(cat .github/research/PROMPT.md)" \
-            --allowedTools "WebSearch,WebFetch,Read,Glob,Grep,Edit(forecast/usd.json),Edit(research_summary.md),Bash(python scripts/forecast_build.py),Bash(python scripts/forecast_check.py)" \
+            --allowedTools "WebSearch,WebFetch,Read,Glob,Grep,Edit(forecast/usd.json),Edit(research_summary.md),Write(research_summary.md),Bash(python scripts/forecast_build.py),Bash(python scripts/forecast_check.py)" \
             --max-turns 200 > research_log.txt || { tail -50 research_log.txt; exit 1; }
           tail -30 research_log.txt
 
