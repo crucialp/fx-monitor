@@ -15,7 +15,10 @@
 2. **직전 기준일 이후 새로 나온 자료만** 찾는다.
    - 국내 설문: 연합인포맥스 월례 "[표] N월 및 중장기 달러-원 전망" (KB Think kbthink.com 재게재). 매달 마지막 영업일 게재. 그 달 것이 나왔으면 반드시 반영.
    - 외국계 공개 리서치: ING THINK forecasts, MUFG Monthly FX Outlook, UOB FX_Int_Rate.pdf, OCBC, DBS, Westpac Market Outlook, Scotiabank forecast tables 등 새로 공개된 원화 분기 전망.
-   - 국내 증권사·연구기관: 네이버 리서치 `https://stock.naver.com/api/stockSecurity/researches/v2/economy`(invest·debenture·market 도) 의 PDF. 11~12월에는 2027 연간 전망.
+   - 국내 증권사·연구기관: 네이버 리서치 보고서는 **작업 전에 미리 받아 두었다**: `research_inputs/naver/index.md`(기준일 2일 전부터 올라온 전체 목록·PDF 주소)와
+     원/달러가 언급된 보고서의 본문 텍스트 `research_inputs/naver/*.txt`(첫 줄에 증권사·제목·날짜·원문 PDF 주소). 네이버를 WebFetch 로 다시 열지 말고
+     먼저 Grep 으로 분기 전망 표를 찾는다(예: `1Q27|2Q27|3Q27|4Q27|1Q|분기|연평균|상단|하단` 와 `원/달러|달러/원|USD/KRW` 가 가까이 있는 곳) → 해당 파일을 Read.
+     출처 URL 은 txt 첫 줄의 원문 PDF 주소를 쓴다. 11~12월에는 2027 연간 전망.
    - **검색 결과 목록만 보고 끝내지 말고, 각 묶음마다 원문을 실제로 연다**(WebFetch 로 네이버 리서치 JSON → 새 보고서의 PDF 주소, MUFG·UOB 등 PDF·웹 표). 열어 본 주소와 결과(새 자료 있음/없음/열리지 않음)를 요약의 '확인한 출처'에 하나씩 적는다.
    - 새 자료가 하나도 없으면 usd.json 을 고치지 말고 요약에 "전망 변동 없음"과 확인한 출처 목록을 쓴다.
 3. 평균 규칙:

@@ -7,3 +7,4 @@ __pycache__/
 docs/_evtest.html
 v2/dist/
 **/.dev.vars
+research_inputs/
