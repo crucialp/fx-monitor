@@ -27,7 +27,7 @@ export async function onRequest(ctx) {
   const out = new HTMLRewriter().on("html", {
     element(e) {
       e.setAttribute("lang", lang);
-      if (lang !== "ko") e.setAttribute("class", "i18n");   // 글자를 바꾸기 전 한국어가 잠깐 보이지 않게(i18n.js 가 지움)
+      if (lang !== "ko") e.setAttribute("class", ((e.getAttribute("class") || "") + " i18n").trim());   // 글자를 바꾸기 전 한국어가 잠깐 보이지 않게(i18n.js 가 지움)
     },
   }).transform(res);
   const r = new Response(out.body, out);

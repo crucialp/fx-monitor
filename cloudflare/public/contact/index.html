@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="term">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -126,13 +126,89 @@ textarea{resize:vertical;line-height:1.6}
 /* 외국어 화면(서버가 <html class="i18n">): i18n.js 가 글자를 바꿀 때까지 숨기고, 스크립트가 안 돌아도 1.5초 뒤엔 보이게 */
 html.i18n body{visibility:hidden;animation:i18n-show 0s 1.5s forwards}
 @keyframes i18n-show{to{visibility:visible}}
+
+/* 환율 조회 docs/index.html 의 단말기 디자인 블록을 그대로 복사(2026-12-04). 바꾸면 양쪽 같이 */
+/* ===================== 단말기 시안 (2026-12-04 사용자 "인포맥스·블룸버그처럼 클래식하게") =====================
+   2026-12-04 사용자 "기본값으로" → <html class="term"> 고정. 밝게 = 인포맥스풍(흰 바탕·남색 머리줄·촘촘한 표),
+   어둡게 = 블룸버그풍(검정 바탕·주황 글자). 로고·이름은 쓰지 않고 분위기만. ?design=off 로 원래 화면. */
+html.term{
+  --bg:#e6e9ee;--surface:#ffffff;--ink:#0e1a2b;--ink-2:#22364f;--muted:#5b6878;
+  --rule:#d3d9e1;--rule-strong:#a7b2bf;--chip:#eef1f5;--zone:#f1f4f8;
+  --hd-bg:#0b2a55;--hd-ink:#ffffff;--hd-sub:#b9c7dc;--acc:#0b2a55;--acc-ink:#ffffff;--line:#0b2a55;
+  --up:#d0021b;--down:#0047bb;
+  --font-num:Consolas,"SF Mono",Menlo,"D2Coding","Pretendard Variable",monospace;
+}
+@media (prefers-color-scheme: dark){
+  html.term:not([data-theme="light"]){
+    --bg:#0a0a0a;--surface:#111111;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+    --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
+    --hd-bg:#0a0a0a;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
+    --up:#ff4d4d;--down:#4da3ff;--ev:#c79bff;color-scheme:dark;
+  }
+}
+html.term[data-theme="dark"]{
+  --bg:#0a0a0a;--surface:#111111;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+  --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
+  --hd-bg:#0a0a0a;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
+  --up:#ff4d4d;--down:#4da3ff;--ev:#c79bff;color-scheme:dark;
+}
+html.term body{font-size:14px;line-height:1.5}
+html.term :is(.pager,.pager button,.seg button,.brief,.brief-tag,.rchart,.rtchart,.mode,.spec,.nx-inbox,.nx-btn,.nx-cat,.nx-search,.updadmin,.card,.lwinfo,input,select,button,table){border-radius:0!important}
+/* 머리줄: 남색(밝게) / 검정+주황(어둡게) 띠 */
+html.term .wrap{padding-block:0 48px}
+html.term header.top{background:var(--hd-bg);color:var(--hd-ink);margin-inline:-20px;padding:10px 20px 10px;gap:4px;border-bottom:2px solid var(--acc)}
+@media (max-width:480px){html.term header.top{margin-inline:-16px;padding-inline:16px}}
+html.term header.top .eyebrow{color:var(--hd-sub);letter-spacing:.04em;font-size:11px}
+html.term header.top h1{color:var(--hd-ink);font-size:22px;letter-spacing:0}
+html.term .toprow{align-items:center}
+/* 페이지 탭: 네모 칸, 고른 칸은 강조색 */
+html.term nav.toc{background:var(--bg)}
+html.term .pager{border-color:var(--rule-strong)}
+html.term .pager button{font-size:13px;padding:5px 12px}
+html.term .pager button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+html.term .seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+/* 제목: 작고 굵게 + 아래 굵은 줄 */
+html.term #p1 h2,html.term .pagehead h2{font-size:15px;letter-spacing:0;border-bottom:2px solid var(--acc);padding-bottom:3px;display:inline-block}
+html.term .rt-bar .head>p.muted{font-size:12px}
+/* 브리핑·카드 */
+html.term .brief{border-top:2px solid var(--acc);padding:10px 14px}
+html.term .brief-tag{background:var(--acc);color:var(--acc-ink)}
+html.term .brief-t{font-size:15px}
+html.term .mode{padding:6px 10px}
+html.term .mode:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+html.term .spec{background:transparent;padding:0 2px;color:var(--muted)}
+/* 현재가: 고정폭 숫자, 어둡게는 주황 */
+html.term .nowbox{border:1px solid var(--rule-strong);background:var(--surface);padding:8px 12px}
+html.term .nowbox .nval{font-weight:700;letter-spacing:0;color:var(--acc)}
+html.term[data-theme="light"] .nowbox .nval{color:var(--ink)}
+html.term .sumrow{border:1px solid var(--rule);border-top:0;background:var(--surface);padding:5px 12px;margin-top:-10px;gap:2px 18px;font-size:12.5px}
+html.term .sumrow b,html.term .nowbox .nchg b{font-weight:700}
+html.term .rchart,html.term .rtchart{border-color:var(--rule-strong)}
+/* 0에서 시작하지 않는 시세 축에 면을 칠하면 크기가 왜곡되어 보임 → 선만 */
+html.term .darea{display:none}
+html.term .dsep{stroke-dasharray:none}
+html.term .sessl{stroke-dasharray:none;stroke-opacity:.35}
+html.term .legend{font-size:12px}
+/* ---- 전 페이지 공통(12/04 기본값 전환): 모서리 0, 큰 제목 줄임, 0 기준선만 실선 ---- */
+html.term *,html.term *::before,html.term *::after{border-radius:0!important}
+html.term :is(.nx-dot,.nx-badge,.brief-tog,.hov,.sw.f,.sw.d,.sw.b,.sw.dot,.sw.cu,.sw.cd){border-radius:50%!important}
+html.term .nx-badge{border-radius:9px!important}
+html.term .wn-box,html.term #tip,html.term .rtip{box-shadow:none}
+html.term main h2{font-size:18px;letter-spacing:0;line-height:1.35}
+html.term main h2:not(.inline){border-bottom:2px solid var(--acc);padding-bottom:3px;display:inline-block}
+html.term .pagehead{display:grid;gap:4px}
+html.term .zero{stroke-dasharray:none;opacity:.8}
+html.term .lede{font-size:14.5px}
+html.term .cf,html.term .card{box-shadow:none}
+html.term header.top{box-shadow:0 0 0 100vmax var(--hd-bg);clip-path:inset(0 -100vmax)}
+html.term header.top .updmsg{color:var(--hd-sub)}
+html.term nav.toc a{border:1px solid var(--rule)}
 </style>
 </head>
 <body>
 <nav class="sitebar" aria-label="사이트"><div class="sitebar-in"><a href="/" id="sb-fx">환율 조회</a><a href="/rates/" id="sb-rates">금리 모니터</a><a href="/contact/" id="sb-ask" aria-current="page">문의·건의사항</a></div></nav>
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow" data-i18n="eyebrow">USD/KRW · 금리 · 운영자에게 문의·건의</div>
     <div class="toprow">
       <h1 data-i18n="title">문의·건의사항</h1>
       <div class="updbox"><span class="updmsg" data-i18n="updmsg">보낸 글은 운영자만 봅니다. 답장이 필요하면 이메일을 적어 주세요.</span></div>
@@ -150,7 +226,7 @@ html.i18n body{visibility:hidden;animation:i18n-show 0s 1.5s forwards}
   </nav>
 
   <main>
-    <div class="pagehead"><span class="eyebrow" data-i18n="title">문의·건의사항</span><h2 data-i18n="h2">운영자에게 보내기</h2><p class="muted small" data-i18n="lead">사이트 이용 방법, 환율·금리 데이터 오류, 있었으면 하는 기능 같은 건의, 그 밖의 의견을 보내 주세요. 보낸 내용은 다른 이용자에게 보이지 않습니다.</p></div>
+    <div class="pagehead"><h2 data-i18n="h2">운영자에게 보내기</h2><p class="muted small" data-i18n="lead">사이트 이용 방법, 환율·금리 데이터 오류, 있었으면 하는 기능 같은 건의, 그 밖의 의견을 보내 주세요. 보낸 내용은 다른 이용자에게 보이지 않습니다.</p></div>
     <div class="two">
       <section id="write" style="padding-top:16px">
         <div class="card">

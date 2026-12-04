@@ -1,3 +1,5 @@
+/* 화면 밝기: 환율 조회 머리줄에서 고른 값(fx-theme)을 따른다(2026-12-04) */
+try { var th = localStorage.getItem('fx-theme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) {}
 /* 문의 화면 외국어 — <html lang> 은 서버(functions/contact/_middleware.js)가 접속 나라로 정해 준다. 고르는 칸 없음.
    한국어 화면 글자는 index.html 에 그대로 있고, 여기서는 data-i18n(글자)·data-i18n-ph(입력 안내)·data-i18n-aria(읽기 이름)를 바꾼다.
    배열 값 ["굵은 머리", "나머지"] 은 안내 목록의 <b>머리.</b> 나머지 꼴. 모두 textContent 로만 넣는다.
