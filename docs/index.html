@@ -505,16 +505,16 @@ html.term{
 }
 @media (prefers-color-scheme: dark){
   html.term:not([data-theme="light"]){
-    --bg:#000000;--surface:#050505;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+    --bg:#0a0a0a;--surface:#111111;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
     --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
-    --hd-bg:#000000;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
+    --hd-bg:#0a0a0a;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
     --up:#ff4d4d;--down:#4da3ff;--ev:#c79bff;color-scheme:dark;
   }
 }
 html.term[data-theme="dark"]{
-  --bg:#000000;--surface:#050505;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+  --bg:#0a0a0a;--surface:#111111;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
   --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
-  --hd-bg:#000000;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
+  --hd-bg:#0a0a0a;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
   --up:#ff4d4d;--down:#4da3ff;--ev:#c79bff;color-scheme:dark;
 }
 html.term body{font-size:14px;line-height:1.5}
@@ -536,12 +536,12 @@ html.term .seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc
 html.term #p1 h2,html.term .pagehead h2{font-size:15px;letter-spacing:0;border-bottom:2px solid var(--acc);padding-bottom:3px;display:inline-block}
 html.term .rt-bar .head>p.muted{font-size:12px}
 /* 브리핑·카드 */
-html.term .brief{border-left:3px solid var(--acc);padding:10px 14px}
+html.term .brief{border-top:2px solid var(--acc);padding:10px 14px}
 html.term .brief-tag{background:var(--acc);color:var(--acc-ink)}
 html.term .brief-t{font-size:15px}
 html.term .mode{padding:6px 10px}
 html.term .mode:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-html.term .spec{background:var(--zone);border-left:3px solid var(--rule-strong)}
+html.term .spec{background:transparent;padding:0 2px;color:var(--muted)}
 /* 현재가: 고정폭 숫자, 어둡게는 주황 */
 html.term .nowbox{border:1px solid var(--rule-strong);background:var(--surface);padding:8px 12px}
 html.term .nowbox .nval{font-weight:700;letter-spacing:0;color:var(--acc)}
@@ -549,7 +549,10 @@ html.term[data-theme="light"] .nowbox .nval{color:var(--ink)}
 html.term .sumrow{border:1px solid var(--rule);border-top:0;background:var(--surface);padding:5px 12px;margin-top:-10px;gap:2px 18px;font-size:12.5px}
 html.term .sumrow b,html.term .nowbox .nchg b{font-weight:700}
 html.term .rchart,html.term .rtchart{border-color:var(--rule-strong)}
-html.term .darea{fill:var(--line);fill-opacity:.07}
+/* 0에서 시작하지 않는 시세 축에 면을 칠하면 크기가 왜곡되어 보임 → 선만 */
+html.term .darea{display:none}
+html.term .dsep{stroke-dasharray:none}
+html.term .sessl{stroke-dasharray:none;stroke-opacity:.35}
 html.term .legend{font-size:12px}
 /* 밝게/어둡게 전환 버튼: 시안에서만 보임 */
 html.term header.top{box-shadow:0 0 0 100vmax var(--hd-bg);clip-path:inset(0 -100vmax)}
@@ -578,7 +581,6 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
 <script>/* GitHub Pages 예비 주소에서는 금리 모니터·문의를 본 주소로 */try{if(/github\.io$/.test(location.hostname)){document.getElementById("sb-rates").href="https://fx-monitor.pages.dev/rates/";document.getElementById("sb-ask").href="https://fx-monitor.pages.dev/contact/"}}catch(e){}</script>
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow">USD/KRW · 실시간 시세 · 서울외국환중개 매매기준율 · 기관 전망</div>
     <div class="toprow">
       <h1>환율 조회</h1>
       <div class="seg themeseg" role="group" aria-label="화면 밝기" id="themeSeg"><button type="button" data-th="auto">자동</button><button type="button" data-th="light">밝게</button><button type="button" data-th="dark">어둡게</button></div>
@@ -631,14 +633,14 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
     <div class="brief-fh" id="briefFH" hidden></div>
     <ol class="brief-f" id="briefF"></ol>
     <div class="brief-links" id="briefLinks"></div>
-    <p class="brief-note">시세를 정해 둔 규칙으로 문장에 옮긴 자동 요약입니다(사람·AI가 쓴 글 아님). 원인은 같은 시간에 함께 움직인 지표로 추정한 것이라 확정된 원인이 아닙니다 · (외신)은 해외 매체 속보 제목(최근 8시간)을 낱말 규칙으로 분류한 것이라 오보·미확인 보도가 섞일 수 있습니다 · 투자 권유가 아닙니다 · <span id="briefSrc"></span></p>
+    <p class="brief-note">정해 둔 규칙으로 만든 자동 요약입니다. 요인은 같은 시간에 움직인 지표로 추정한 것이고, (외신)은 해외 속보 제목(최근 8시간)을 분류한 것이라 틀릴 수 있습니다. 투자 권유가 아닙니다. <span id="briefSrc"></span></p>
     </div>
   </div>
   <section id="rt">
     <div class="rt-bar">
       <div class="head">
         <h2 id="rtTitle">실시간 달러/원</h2>
-        <p class="muted small">국제 외환시장 시세 · 한국 시간 기준 · 통화와 그래프 방식을 고르세요</p>
+        <p class="muted small">국제 외환시장 시세, 한국 시간</p>
         <div class="seg curseg" role="group" aria-label="통화" id="curSeg">
           <button type="button" data-cur="usd" aria-pressed="true">달러/원</button>
           <button type="button" data-cur="jpy" aria-pressed="false">엔/원 <small>100엔</small></button>
@@ -646,9 +648,9 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
         </div>
       </div>
       <div class="modes" role="radiogroup" aria-label="그래프 방식">
-        <label class="mode"><input type="radio" name="rtmode" value="drag"><span><b>① 드래그<span class="mlong">로 보기</span></b><small>실시간 · 확대·이동</small></span></label>
-        <label class="mode"><input type="radio" name="rtmode" value="range"><span><b>② 기간<span class="mlong"> 설정 · 10분봉</span></b><small>최대 1개월 · 한 화면 고정</small></span></label>
-        <label class="mode"><input type="radio" name="rtmode" value="day" checked><span><b>③ 하루</b><small>06:00 ~ 익일 06:00</small></span></label>
+        <label class="mode"><input type="radio" name="rtmode" value="drag"><span><b>드래그<span class="mlong"> 차트</span></b><small>실시간, 확대·이동</small></span></label>
+        <label class="mode"><input type="radio" name="rtmode" value="range"><span><b>기간<span class="mlong"> 10분봉</span></b><small>최대 1개월</small></span></label>
+        <label class="mode"><input type="radio" name="rtmode" value="day" checked><span><b>하루</b><small>06:00~다음 날 06:00</small></span></label>
       </div>
     </div>
 
@@ -675,7 +677,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
         </div>
         </div>
       </div>
-      <div class="legend" id="lwLegend" aria-hidden="true"><span><span class="sw sess"></span>정규장(평일 09:00~15:30)</span><span><span class="sw evsw"></span>주요 지표·금리 결정 (발표·예상·이전은 아래 목록, 그 시각에 마우스를 올려도 보임)</span><span class="muted">끌어서 이동 · 휠·두 손가락으로 확대</span></div>
+      <div class="legend" id="lwLegend" aria-hidden="true"><span><span class="sw sess"></span>정규장(평일 09:00~15:30)</span><span><span class="sw evsw"></span>주요 지표·금리 결정(아래 목록)</span><span class="muted">끌어서 이동, 휠로 확대</span></div>
       <div class="lwinfo" id="lwInfo"></div>
       <div class="rtchart" id="lwbox"></div>
       <div class="rtchart" id="tvbox" hidden><div id="tv"></div></div>
@@ -699,7 +701,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
           <input type="date" id="r1" aria-label="종료일">
         </div>
       </div>
-      <p class="spec"><b>10분봉 기준</b>으로, 선택한 기간 전체를 <b>한 화면에 드래그 없이</b> 보여 줍니다. 최대 1개월. 하루는 06:00~익일 06:00이고, 주말처럼 거래가 없는 시간은 건너뛰고 이어 그립니다.</p>
+      <p class="spec">10분봉, 고른 기간 전체를 한 화면에. 거래가 없는 주말은 건너뜀.</p>
       <div class="sumrow" id="rsum"></div>
       <div class="legend" id="rlegend" aria-hidden="true"></div>
       <div class="rchart" id="rchart"><div class="msg">장중 데이터를 불러오는 중…</div></div>
@@ -708,17 +710,17 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
     </div>
 
     <div class="mpanel" data-mode="day">
-      <p class="spec"><b>하루 = 06:00 ~ 익일 06:00 (1분 단위).</b> 06:00부터 지금까지를 화면 폭 전체에 맞춰 그립니다. 시간이 흐를수록 같은 폭에 더 많은 움직임이 담겨 선의 굴곡이 늘어납니다.</p>
+      <p class="spec">1분 단위, 06:00부터 지금까지.</p>
       <div class="nowbox" aria-live="polite"><span class="nlab" id="dnowl">현재 달러/원</span><span class="nval"><span id="dnowv">–</span><span class="nunit">원</span></span><span class="nchg" id="dnowc"></span><span class="ntime" id="dnowt"></span></div>
       <div class="sumrow" id="dsum"></div>
-      <div class="legend" aria-hidden="true"><span><span class="sw line"></span>1분 시세(국제 시세)</span><span><span class="sw sess"></span>정규장(평일 09:00~15:30)</span><span><span class="sw evsw"></span>주요 지표·금리 결정(발표 · 예상 · 이전)</span><span id="dfillLg" hidden><span class="sw fill"></span>Yahoo 시세가 끊긴 구간: 다른 국제 시세(IG·Wise)로 메움</span><span class="muted">시세가 없던 구간은 직선으로 이어 그림 · 연한 가로선은 눈금</span></div>
+      <div class="legend" aria-hidden="true"><span><span class="sw line"></span>1분 시세(국제 시세)</span><span><span class="sw sess"></span>정규장(평일 09:00~15:30)</span><span><span class="sw evsw"></span>주요 지표·금리 결정(아래 목록)</span><span id="dfillLg" hidden><span class="sw fill"></span>Yahoo 시세가 끊긴 구간: 다른 국제 시세(IG·Wise)로 메움</span></div>
       <div class="rchart" id="dchart"><div class="msg">장중 데이터를 불러오는 중…</div></div>
       <div class="credit" id="dcredit"></div>
       <div class="evlist" id="devents"></div>
     </div>
 
     <ul class="notes" id="rtnotes">
-      <li><b>데이터 기준.</b> ①은 TradingView(FX_IDC:USDKRW·JPYKRW·EURKRW) 실시간 시세, ②·③은 Yahoo Finance(KRW=X·JPYKRW=X·EURKRW=X, 엔은 100엔당으로 환산) 시세를 열 때마다 받아 옵니다(약 1~2분 지연). 둘 다 국제 외환시장 시세라 서울 외환시장 체결가(연합인포맥스 등)나 서울외국환중개 매매기준율과 몇 원 차이 날 수 있습니다.</li>
+      <li><b>데이터 기준.</b> 드래그 차트는 TradingView(FX_IDC:USDKRW·JPYKRW·EURKRW) 실시간 시세, 기간·하루 차트는 Yahoo Finance(KRW=X·JPYKRW=X·EURKRW=X, 엔은 100엔당으로 환산) 시세를 열 때마다 받아 옵니다(약 1~2분 지연). 둘 다 국제 외환시장 시세라 서울 외환시장 체결가(연합인포맥스 등)나 서울외국환중개 매매기준율과 몇 원 차이 날 수 있습니다.</li>
       <li><b>하루의 기준.</b> 국제 외환시장은 뉴욕 오후 5시에 하루를 마감합니다(한국 시간 오전 6시, 미국 서머타임이 아닌 11월 첫 일요일~3월 둘째 일요일 전에는 오전 7시). 이 페이지는 1년 내내 06:00~익일 06:00을 하루로 봅니다.</li>
       <li><b>일별 매매기준율 추이와 분기별 전망</b>은 <a href="#p2">2페이지</a>, 기관별 수치와 출처는 <a href="#p3">3페이지</a>에 있습니다.</li>
     </ul>
@@ -2005,7 +2007,7 @@ if(localStorage.getItem('fx-design')==='term'){document.documentElement.classLis
   function sessions(from,to){var out=[];for(var d=dayStart(from);d<to;d+=DAYM){var s9=d+180,e9=d+570,wd=kd(s9).getUTCDay();if(wd>=1&&wd<=5&&e9>from&&s9<to)out.push([s9,e9])}return out}
   function sessBox(svg,xa,xb,top,h){if(!(xb>xa))return;el("rect",{x:xa,y:top,width:xb-xa,height:h,"class":"sess"},svg);
     el("line",{x1:xa,x2:xa,y1:top,y2:top+h,"class":"sessl"},svg);el("line",{x1:xb,x2:xb,y1:top,y2:top+h,"class":"sessl"},svg)}
-  function chg(a,b){var d=Math.round((b-a)*10)/10, cls=d>0?"up":d<0?"down":"";return '<b class="'+cls+'">'+(d===0?"0.0 (0.00%)":sg(d,1)+' ('+sg(d/a*100,2)+'%)')+'</b>'}
+  function chg(a,b){var d=Math.round((b-a)*10)/10, cls=d>0?"up":d<0?"down":"";return '<b class="'+cls+'">'+(d===0?"0.0 (0.00%)":(d>0?"▲":"▼")+sg(d,1).slice(1)+' ('+sg(d/a*100,2)+'%)')+'</b>'}
   function msg(box,t){box.innerHTML='<div class="msg">'+t+'</div>'}
 
   function loadID(){
