@@ -27,6 +27,7 @@
   --font-display:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --font-body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --k1:#2a78d6;--k2:#eb6834;--k3:#1baf7a;--k4:#eda100;--k5:#4a3aa7;--k6:#e87ba4;--k7:#008300;--k8:#e34948;
+  --line:var(--ink);
   --font-num:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
@@ -287,7 +288,7 @@ img{max-width:100%}
 .rtip .tr{display:flex;gap:10px;justify-content:space-between;color:var(--ink-2)}
 .rtip .tr b{font-family:var(--font-num);font-weight:500;color:var(--ink)}
 .up{color:var(--up)} .down{color:var(--down)}
-.dline{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+.dline{fill:none;stroke:var(--line);stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 .darea{fill:var(--ink);fill-opacity:.06;stroke:none}
 /* 서울 외환시장 정규장(평일 09:00~15:30) 상자 — 2026-12-02 사용자 요청 */
 .sess{fill:var(--down);fill-opacity:.07;stroke:none}
@@ -400,7 +401,7 @@ img{max-width:100%}
 .nowbox .nchg b{font-family:var(--font-num);font-weight:500}
 .nowbox .ntime{font-size:13px;color:var(--muted)}
 .band{fill:var(--ink);fill-opacity:.09;stroke:none}
-.cline{fill:none;stroke:var(--ink);stroke-width:1.25;stroke-linejoin:round}
+.cline{fill:none;stroke:var(--line);stroke-width:1.25;stroke-linejoin:round}
 .wick{stroke-width:1}
 .c-up{fill:var(--up);stroke:var(--up)} .c-dn{fill:var(--down);stroke:var(--down)} .c-wise{opacity:.4}
 .dsep{stroke:var(--rule);stroke-width:1;stroke-dasharray:2 3}
@@ -491,7 +492,78 @@ td.corr{font-family:var(--font-num)}
 .brief-links a{color:var(--ink-2)}
 .brief-links .s{color:var(--muted);font-size:12px;margin-left:4px}
 .brief-note{font-size:11.5px;color:var(--muted);max-width:none}
+
+/* ===================== 단말기 시안 (2026-12-04 사용자 "인포맥스·블룸버그처럼 클래식하게") =====================
+   주소에 ?design=term 이 있을 때만 <html class="term">. 밝게 = 인포맥스풍(흰 바탕·남색 머리줄·촘촘한 표),
+   어둡게 = 블룸버그풍(검정 바탕·주황 글자). 로고·이름은 쓰지 않고 분위기만. ?design=off 로 원래 화면. */
+html.term{
+  --bg:#e6e9ee;--surface:#ffffff;--ink:#0e1a2b;--ink-2:#22364f;--muted:#5b6878;
+  --rule:#d3d9e1;--rule-strong:#a7b2bf;--chip:#eef1f5;--zone:#f1f4f8;
+  --hd-bg:#0b2a55;--hd-ink:#ffffff;--hd-sub:#b9c7dc;--acc:#0b2a55;--acc-ink:#ffffff;--line:#0b2a55;
+  --up:#d0021b;--down:#0047bb;
+  --font-num:Consolas,"SF Mono",Menlo,"D2Coding","Pretendard Variable",monospace;
+}
+@media (prefers-color-scheme: dark){
+  html.term:not([data-theme="light"]){
+    --bg:#000000;--surface:#050505;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+    --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
+    --hd-bg:#000000;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
+    --up:#ff4d4d;--down:#4da3ff;--ev:#c79bff;color-scheme:dark;
+  }
+}
+html.term[data-theme="dark"]{
+  --bg:#000000;--surface:#050505;--ink:#ececec;--ink-2:#f0a500;--muted:#a37b2e;
+  --rule:#242424;--rule-strong:#3e3e3e;--chip:#151515;--zone:#0d0d0d;
+  --hd-bg:#000000;--hd-ink:#ffb000;--hd-sub:#a37b2e;--acc:#ffb000;--acc-ink:#000000;--line:#ffb000;
+  --up:#ff4d4d;--down:#4da3ff;--ev:#c79bff;color-scheme:dark;
+}
+html.term body{font-size:14px;line-height:1.5}
+html.term :is(.pager,.pager button,.seg button,.brief,.brief-tag,.rchart,.rtchart,.mode,.spec,.nx-inbox,.nx-btn,.nx-cat,.nx-search,.updadmin,.card,.lwinfo,input,select,button,table){border-radius:0!important}
+/* 머리줄: 남색(밝게) / 검정+주황(어둡게) 띠 */
+html.term .wrap{padding-block:0 48px}
+html.term header.top{background:var(--hd-bg);color:var(--hd-ink);margin-inline:-20px;padding:10px 20px 10px;gap:4px;border-bottom:2px solid var(--acc)}
+@media (max-width:480px){html.term header.top{margin-inline:-16px;padding-inline:16px}}
+html.term header.top .eyebrow{color:var(--hd-sub);letter-spacing:.04em;font-size:11px}
+html.term header.top h1{color:var(--hd-ink);font-size:22px;letter-spacing:0}
+html.term .toprow{align-items:center}
+/* 페이지 탭: 네모 칸, 고른 칸은 강조색 */
+html.term nav.toc{background:var(--bg)}
+html.term .pager{border-color:var(--rule-strong)}
+html.term .pager button{font-size:13px;padding:5px 12px}
+html.term .pager button[aria-selected="true"]{background:var(--acc);color:var(--acc-ink);font-weight:700}
+html.term .seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+/* 제목: 작고 굵게 + 아래 굵은 줄 */
+html.term #p1 h2,html.term .pagehead h2{font-size:15px;letter-spacing:0;border-bottom:2px solid var(--acc);padding-bottom:3px;display:inline-block}
+html.term .rt-bar .head>p.muted{font-size:12px}
+/* 브리핑·카드 */
+html.term .brief{border-left:3px solid var(--acc);padding:10px 14px}
+html.term .brief-tag{background:var(--acc);color:var(--acc-ink)}
+html.term .brief-t{font-size:15px}
+html.term .mode{padding:6px 10px}
+html.term .mode:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+html.term .spec{background:var(--zone);border-left:3px solid var(--rule-strong)}
+/* 현재가: 고정폭 숫자, 어둡게는 주황 */
+html.term .nowbox{border:1px solid var(--rule-strong);background:var(--surface);padding:8px 12px}
+html.term .nowbox .nval{font-weight:700;letter-spacing:0;color:var(--acc)}
+html.term[data-theme="light"] .nowbox .nval{color:var(--ink)}
+html.term .sumrow{border:1px solid var(--rule);border-top:0;background:var(--surface);padding:5px 12px;margin-top:-10px;gap:2px 18px;font-size:12.5px}
+html.term .sumrow b,html.term .nowbox .nchg b{font-weight:700}
+html.term .rchart,html.term .rtchart{border-color:var(--rule-strong)}
+html.term .darea{fill:var(--line);fill-opacity:.07}
+html.term .legend{font-size:12px}
+/* 밝게/어둡게 전환 버튼: 시안에서만 보임 */
+html.term header.top{box-shadow:0 0 0 100vmax var(--hd-bg);clip-path:inset(0 -100vmax)}
+html.term nav.toc a{border-radius:0;border:1px solid var(--rule)}
+html.term .sw.line{border-top-color:var(--line)}
+.themeseg{display:none}
+html.term .themeseg{display:flex;gap:0}
+html.term .themeseg button{border-radius:0;border-color:var(--hd-sub);color:var(--hd-ink);padding:3px 10px;font-size:12px;background:transparent}
+html.term .themeseg button+button{border-left:0}
+html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:var(--hd-bg);border-color:var(--hd-ink)}
 </style>
+<script>/* 단말기 시안: ?design=term 이면 켜고 이 브라우저에 기억, ?design=off 면 끔. 밝게/어둡게 선택(fx-theme)도 시안에서만 적용 */
+try{var q=(location.search.match(/[?&]design=(\w+)/)||[])[1];if(q==='term')localStorage.setItem('fx-design','term');if(q==='off')localStorage.removeItem('fx-design');
+if(localStorage.getItem('fx-design')==='term'){document.documentElement.classList.add('term');var th=localStorage.getItem('fx-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th)}}catch(e){}</script>
 </head>
 <body>
 <style>
@@ -509,6 +581,7 @@ td.corr{font-family:var(--font-num)}
     <div class="eyebrow">USD/KRW · 실시간 시세 · 서울외국환중개 매매기준율 · 기관 전망</div>
     <div class="toprow">
       <h1>환율 조회</h1>
+      <div class="seg themeseg" role="group" aria-label="화면 밝기" id="themeSeg"><button type="button" data-th="auto">자동</button><button type="button" data-th="light">밝게</button><button type="button" data-th="dark">어둡게</button></div>
     </div>
     <div class="updadmin" id="updAdmin" hidden></div>
   </header>
@@ -1887,7 +1960,7 @@ td.corr{font-family:var(--font-num)}
       timeScale:{borderColor:cssv("--rule-strong"),timeVisible:true,secondsVisible:false,rightOffset:4},
       localization:{locale:"ko-KR",priceFormatter:function(p){return p.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}}});
     var series=LI==="1m"
-      ?chart.addSeries(LC.LineSeries,{color:cssv("--ink"),lineWidth:2,priceLineVisible:false,lastValueVisible:true})
+      ?chart.addSeries(LC.LineSeries,{color:cssv("--line")||cssv("--ink"),lineWidth:2,priceLineVisible:false,lastValueVisible:true})
       :chart.addSeries(LC.CandlestickSeries,{upColor:cssv("--up"),downColor:cssv("--down"),borderVisible:false,wickUpColor:cssv("--up"),wickDownColor:cssv("--down"),priceLineVisible:false});
     var data=lwData(); series.setData(data);
     box.style.position="relative";
@@ -1908,6 +1981,14 @@ td.corr{font-family:var(--font-num)}
     });
   }
   if(darkMQ&&darkMQ.addEventListener)darkMQ.addEventListener("change",function(){if(LW){LW.chart.remove();LW=null} if(MODE==="drag"&&DK==="lw"&&!$("p1").hidden)renderDrag()});
+  /* 단말기 시안의 밝게/어둡게/자동 버튼: data-theme 을 바꾸고 색을 읽어 그리는 차트(지표 표시·TradingView)를 다시 만든다 */
+  (function(){var seg=$("themeSeg"); if(!seg)return;
+    function mark(){var t=document.documentElement.getAttribute("data-theme")||"auto";[].forEach.call(seg.querySelectorAll("[data-th]"),function(b){b.setAttribute("aria-pressed",String(b.dataset.th===t))})}
+    mark();
+    seg.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-th]");if(!b)return;var t=b.dataset.th,root=document.documentElement;
+      if(t==="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",t);
+      try{if(t==="auto")localStorage.removeItem("fx-theme");else localStorage.setItem("fx-theme",t)}catch(x){}
+      mark(); if(LW){LW.chart.remove();LW=null} if(TV.mounted){TV.mounted=false;mountTV(true)} renderP1()})})();
 
   /* ---------- 1페이지 ②③: 장중 데이터(Yahoo, 열 때마다 서버가 받아 옴) ---------- */
   var ID=null, MODE="day", KOFF=540, DAYM=1440;
