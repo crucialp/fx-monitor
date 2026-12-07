@@ -254,7 +254,7 @@ function crossBrief(c, usd, X, yen, eu, kospi, wire, now) {
   if (kospi && kospi.today && Number.isFinite(kospi.foreign)) {
     const fn = kospi.foreign;
     ds.push({ e: fn < 0 ? 1 : -1, s: Math.abs(fn) / 2500, short: fn < 0 ? "외국인 주식 순매도" : "외국인 주식 순매수",
-      text: `외국인 코스피 ${fn < 0 ? "순매도" : "순매수"}(${fn < 0 ? "−" : "+"}${comma(Math.abs(fn))}억 원${kospi.pct != null ? `, 지수 ${sg(kospi.pct, 2, "%")}` : ""}) — 원화 쪽` });
+      text: `외국인 코스피 ${fn < 0 ? "순매도" : "순매수"}(${fn < 0 ? "−" : "+"}${comma(Math.abs(fn))}억 원${kospi.pct != null ? `, 지수 ${sg(kospi.pct, 2, "%")}` : ""}, 원화 쪽)` });
   }
   const D = T.dir === "up" ? 1 : T.dir === "down" ? -1 : 0;
   const f = T.dir === "up" ? `${sh} 상승(${sg(T.d, 1, "원")})` : T.dir === "down" ? `${sh} 하락(${sg(T.d, 1, "원")})` : `${sh} 보합`;
@@ -371,6 +371,6 @@ async function build(origin, k, c) {
 export const onRequestGet = (ctx) => {
   const u = new URL(ctx.request.url), origin = u.origin, k = u.searchParams.get("k") || "fx", c = u.searchParams.get("c") || "usd";
   if ((k !== "fx" && k !== "rate") || !["usd", "jpy", "eur"].includes(c)) return new Response("Not Found", { status: 404 });
-  return cached(ctx, `brief-v17-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
+  return cached(ctx, `brief-v18-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
 };
 export const onRequestOptions = options;

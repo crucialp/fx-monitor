@@ -174,7 +174,7 @@ function classify(title) {
     return { cat: "trade", w: 0.65, fx: 1, kr: 0, ko: "무역 갈등(관세·규제)" };
   }
   if (/ceasefire|peace (?:deal|talks|agreement)|truce/i.test(h) && !/collaps|violat|break/i.test(h)) return { cat: "geo", w: 0.65, fx: -1, kr: 0, ko: "지정학 긴장 완화" };
-  if (/\bwar\b|missile|air ?strikes?|drone strikes?|invasion|invade|military|troops|naval mine|airspace|escalat|attack(?:s|ed)?\b/i.test(h) && !/trade war|price war|cyber|\bpoll\b|approval|survey|interest rate|\bhikes?\b|inflation/i.test(h))
+  if (/\bwar\b|missile|air ?strikes?|drone strikes?|invasion|invade|military|troops|naval mine|airspace|escalat|attack(?:s|ed)?\b/i.test(h) && !/trade war|price war|cyber|\bpoll\b|approval|survey|interest rate|\bhikes?\b|inflation|production|procure|purchas|contracts?\b|orders?\b|\bsales?\b|budget|spending|stockpile|requests?\b/i.test(h))
     return { cat: "geo", w: 0.65, fx: 1, kr: 0, ko: "지정학 긴장" };
   return null;
 }
