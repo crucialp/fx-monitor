@@ -196,6 +196,7 @@ section > .head{display:grid;gap:6px}
 /* tables */
 .tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
 .tbl.fold{border-radius:6px 6px 0 0}
+.dlbar{margin-top:4px}
 .tbl.fold:not(.open) tr.x{display:none}
 .tmore{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:-16px 0 0;padding:9px 12px;border:1px solid var(--rule);border-top:0;border-radius:0 0 6px 6px;background:var(--surface);color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer}
 .tmore:hover{color:var(--ink)}
@@ -840,6 +841,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
     <div class="head">
       <h2>분기별 평균 전망치</h2>
       <p class="muted small">단순평균은 1원 단위 반올림. 기관당 가장 최근 분기 경로 한 세트만 사용(기준일에서 36일 이내 발표분). 기관 목록은 고정이 아니라 새 전망이 나오면 바뀐다. 블룸버그 등 집계치는 중복 집계를 피하려고 넣지 않았다.</p>
+      <div class="seg dlbar" role="group" aria-label="전망 표 저장"><button type="button" data-fcdl="csv">표 저장(CSV)</button><button type="button" data-fcdl="xlsx">표 저장(엑셀)</button></div>
     </div>
 
     <div class="tbl">
@@ -961,10 +963,11 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
   </main>
 
   <main id="p3" data-page="3" hidden>
-    <div class="pagehead"><h2>기관별 상세·출처</h2><p class="muted small">평균에 쓴 기관별 수치와 원문 링크, 집계, 평균에서 뺀 자료, 산출 기준.</p></div>
+    <div class="pagehead"><h2>기관별 상세·출처</h2><p class="muted small">평균에 쓴 기관별 수치와 원문 링크, 집계, 평균에서 뺀 자료, 산출 기준.</p><div class="seg dlbar" role="group" aria-label="전망 표 저장"><button type="button" data-fcdl="csv">표 저장(CSV)</button><button type="button" data-fcdl="xlsx">표 저장(엑셀)</button></div></div>
 
   <!-- ============ 외국계 ============ -->
 <!--FC:p3-->
+<script type="application/json" id="fcdl">{"asof":"2026-12-02","q":["4Q26","1Q27","2Q27","3Q27","4Q27"],"rows":[["외국계","MUFG","일본","2026-12-01","분기말","",[1320,1330,1320,1300,1280],"https://www.mufgresearch.com/fx/monthly-foreign-exchange-outlook-december-2026/ https://www.mufgresearch.com/fx/monthly-foreign-exchange-outlook-november-2026/"],["외국계","씨티","미국","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1267],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224 https://www.etoday.co.kr/news/view/2642942"],["외국계","뱅크오브아메리카","미국","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1270],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","HSBC","영국","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1270],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","JP모건","미국","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1280],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","BNP파리바","프랑스","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1290],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224 https://wealthmanagement.bnpparibas/content/dam/wm-asia-campaign/light-navigator/EN_Light_202611_Investment%20Navigator.pdf"],["외국계","바클레이즈","영국","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1300],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","노무라","일본","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1300],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","웰스파고","미국","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1300],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","미즈호","일본","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1360],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","소시에테제네랄","프랑스","2026-11-30","미명시","1년 뒤 값(11/30)",[null,null,null,null,1400],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","모건스탠리","미국","2026-11-30","미명시","1Q27 값이 분기말인지 평균인지 기사에 없음",[null,1320,null,null,1350],"https://www.straightnews.co.kr/news/articleView.html?idxno=316573 https://www.ftoday.co.kr/news/articleView.html?idxno=370883"],["외국계","골드만삭스","미국","2026-11-24","분기말","2027년 말 값만 공개(달러 약세 땐 1,250 아래 가능)",[null,null,null,null,1280],"https://en.sedaily.com/economy/2026/11/24/goldman-sees-won-at-1280-next-year-doubts-bok-rate-tops-35 https://view.asiae.co.kr/en/article/stock-etc/2026112416083351793 https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"],["외국계","Westpac","호주","2026-11-13","분기말","",[1340,1335,1330,1325,1320],"https://library.westpaciq.com.au/content/dam/public/westpaciq/secure/economics/documents/aus/2026/11/WestpacMarketOutlookNovember2026.pdf https://www.westpaciq.com.au/economics/2026/11/westpac-market-outlook-november-2026/"],["외국계","ING","네덜란드","2026-11-12","분기말","",[1325,1325,1300,1300,1275],"https://think.ing.com/forecasts/ https://think.ing.com/articles/asia-fx-outlook-2027-rotation-underway-but-tech-currencies-should-lead/"],["외국계","UOB","싱가포르","2026-11-06","미명시","",[1370,1380,1390,1390,null],"https://www.uobgroup.com/assets/web-resources/research/pdf/FXRM_261106.pdf"],["외국계","DBS","싱가포르","2026-11-05","분기말","",[1400,1410,1420,1425,1435],"https://www.dbs.com/insightsdirect/api/s3/dbs-buffer/article_attachment/20261105/15-19-25_261105_insights_chartbook_philippines.pdf"],["외국계","OCBC","싱가포르","2026-11-02","분기말","연말 값만",[1320,null,null,null,1260],"https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721"],["국내","iM증권","월간 경제/외환","2026-12-01","미명시","1Q27만 제시. 1개월 뒤(12월 말 무렵) 1,320원은 분기 값이라고 적혀 있지 않아 4Q26에 넣지 않음",[null,1300,null,null,null],"https://stock.pstatic.net/stock-research/economy/61/20261201_economy_274869000.pdf"],["국내","하나은행","은행 · 설문","2026-11-30","미명시","",[1330,1300,1290,1330,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004062 https://kbthink.com/news-list/view.html?newsId=20261030080005885"],["국내","KB국민은행","은행 · 설문","2026-11-30","미명시","",[1330,1350,1340,1310,1280],"https://kbthink.com/news-list/view.html?newsId=20261130080004062 https://kbthink.com/news-list/view.html?newsId=20261030080005885 https://kbthink.com/news-list/view.html?newsId=20261128115648457"],["국내","신한은행","은행 · 설문","2026-11-30","미명시","",[1330,1320,1310,1300,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479 https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","우리은행","은행 · 설문","2026-11-30","미명시","",[1360,1350,1360,1360,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479 https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","IBK기업은행","은행 · 설문","2026-11-30","미명시","",[1330,1325,1310,1300,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479 https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","KDB산업은행","은행 · 설문","2026-11-30","미명시","",[1340,1330,1310,1330,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479 https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","iM뱅크","은행 · 설문","2026-11-30","미명시","",[null,1340,1320,1300,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479"],["국내","BNK부산은행","은행 · 설문","2026-11-30","미명시","",[1320,1320,1310,1305,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004062 https://kbthink.com/news-list/view.html?newsId=20261030080005885"],["국내","KB증권","증권 · 설문","2026-11-30","미명시","",[1330,1300,1280,1260,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479 https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","키움증권","증권 · 설문","2026-11-30","미명시","",[1310,1310,1300,1300,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004479 https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","대신증권","증권 · 설문","2026-11-30","미명시","",[1330,1330,1300,1310,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004062 https://kbthink.com/news-list/view.html?newsId=20261030080005885"],["국내","NH투자증권","증권 · 설문","2026-11-30","미명시","",[1350,1340,1320,1350,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004062 https://kbthink.com/news-list/view.html?newsId=20261030080005885"],["국내","DB증권","증권 · 설문","2026-11-30","미명시","",[1334,1335,1330,1321,null],"https://kbthink.com/news-list/view.html?newsId=20261130080004062 https://kbthink.com/news-list/view.html?newsId=20261030080005885"],["국내","하나증권","2027 환율 전망","2026-11-25","분기평균","",[null,1330,1360,1375,1365],"https://stock.pstatic.net/stock-research/economy/57/20261125_economy_600659000.pdf"],["국내","메리츠증권","2027 Outlook #3","2026-11-17","분기말","",[1320,1310,1310,1290,1270],"https://stock.pstatic.net/stock-research/economy/17/20261117_economy_218627000.pdf"],["국내","신한투자증권","2027 외환시장 전망","2026-11-06","분기말","",[1300,1300,1320,1360,1390],"https://stock.pstatic.net/stock-research/economy/21/20261109_economy_131524000.pdf"],["국내","유안타증권","2027 경제전망","2026-11-02","분기말","",[1325,1335,1330,1315,1300],"https://stock.pstatic.net/stock-research/economy/18/20261102_economy_767549000.pdf https://stock.pstatic.net/stock-research/economy/18/20261130_economy_426975000.pdf"],["국내","NH농협은행","은행 · 11월 설문(12월 설문 불참)","2026-10-30","미명시","",[1350,1370,1380,null,null],"https://kbthink.com/news-list/view.html?newsId=20261030080006262"],["국내","교보증권","2027 경제·환율 전망","2026-10-27","분기평균","",[1340,1310,1280,1310,1340],"https://stock.pstatic.net/stock-research/economy/62/20261027_economy_524738000.pdf"]],"avg":[["외국계",[1346,1350,1352,1348,1308],[6,6,5,5,17]],["국내",[1331,1325,1319,1318,1324],[17,20,19,18,6]]],"agg":[["블룸버그 컨센서스","MUFG 월간 FX 10월호 인용 · 공개된 가장 최근 값","9/30 종가 기준",[1360,1350,1340,1330,null],"https://mufgresearch.com/fx/monthly-foreign-exchange-outlook-october-2026/"],["블룸버그 IB 컨센서스","현대경제연구원 경제주평 인용 · 오래됨","9/11 보고서",[1422,1412,1400,1366,1383],"https://hri.co.kr/upload/board/1789367708694_26326fd60d32.pdf"],["글로벌 IB 11곳 평균","이데일리 집계 · 3·6·9·12개월 뒤 값을 1Q~4Q27 칸에","11/30 기준",[null,1329,1319,1309,1294],"https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=01141446645676224"]]}</script>
   <section id="foreign">
     <div class="head">
       <h2><span class="sw f" style="width:12px;height:12px;margin-right:8px;vertical-align:2px"></span>외국계 기관</h2>
@@ -2482,6 +2485,64 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
   setInterval(function(){if(!document.hidden&&!$("p4").hidden)loadNews()},60000);
   setTimeout(function(){if(!NEWS)loadNews()},2500);  /* 4페이지를 열기 전에 미리 받아 둔다(안 읽은 기사 수 표시) */
 
+  /* 분기별 전망 표 저장(12/07): 페이지에 실린 자료(#fcdl)로 CSV·엑셀(xlsx) 파일을 브라우저에서 바로 만든다 */
+  function fcdlTable(){
+    var el=document.getElementById("fcdl"); if(!el)return null;
+    var D=JSON.parse(el.textContent), Q=D.q, out=[];
+    out.push(["원/달러 분기 전망 (전망 작성 기준일 "+D.asof+", fx-monitor.pages.dev)"]);
+    out.push(["단위: 원(1달러당). 기관당 최신 분기 경로 한 세트, 빈칸은 공개되지 않은 값"]);
+    out.push([]);
+    out.push(["구분","기관","설명","발표일","기준","메모"].concat(Q).concat(["출처"]));
+    D.rows.forEach(function(r){out.push([r[0],r[1],r[2],r[3],r[4],r[5]].concat(r[6]).concat([r[7]]))});
+    out.push([]);
+    out.push(["평균","","","","","단순평균"].concat(Q));
+    D.avg.forEach(function(a){out.push(["평균",a[0]+" 평균","","","",""].concat(a[1]));out.push(["평균",a[0]+" 기관 수","","","",""].concat(a[2]))});
+    out.push([]);
+    out.push(["집계(평균 제외)","이름","설명","기준일","",""].concat(Q).concat(["출처"]));
+    D.agg.forEach(function(a){out.push(["집계",a[0],a[1],a[2],"",""].concat(a[3]).concat([a[4]]))});
+    return {rows:out,asof:D.asof,hdr:3};
+  }
+  function fcdlName(T,ext){return "원달러_분기전망_"+T.asof.replace(/-/g,"")+"."+ext}
+  function fcdlCsv(T){
+    var q=function(s){if(s==null)return "";s=String(s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+    dlBlob(new Blob(["\ufeff"+T.rows.map(function(r){return r.map(q).join(",")}).join("\r\n")],{type:"text/csv;charset=utf-8"}),fcdlName(T,"csv"));
+  }
+  var CRCT=null;
+  function crc32(u){if(!CRCT){CRCT=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<u.length;i++)x=CRCT[(x^u[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0}
+  function zipStore(files){ /* 압축 없는(store) zip: xlsx 는 zip 안의 XML 묶음 */
+    var enc=new TextEncoder(),parts=[],cen=[],off=0;
+    function u16(v){return [v&255,(v>>>8)&255]} function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+    files.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(f[1]),cr=crc32(d);
+      var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(cr),u32(d.length),u32(d.length),u16(nm.length),u16(0));
+      parts.push(new Uint8Array(lh),nm,d);
+      cen.push([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0),u32(cr),u32(d.length),u32(d.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)),nm);
+      off+=lh.length+nm.length+d.length});
+    var cs=0;cen.forEach(function(c,i){if(i%2===0){parts.push(new Uint8Array(c));cs+=c.length}else{parts.push(c);cs+=c.length}});
+    parts.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0))));
+    return new Blob(parts,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+  function fcdlXlsx(T){
+    var X=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+    var col=function(i){var s="";i++;while(i){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+    var sd=T.rows.map(function(r,ri){
+      var st=(ri===0||ri===T.hdr||r[0]==="평균"&&r[1]===""||r[0]==="집계(평균 제외)")?' s="1"':"";
+      return '<row r="'+(ri+1)+'">'+r.map(function(v,ci){var ref=col(ci)+(ri+1);
+        if(v==null||v==="")return "";
+        if(typeof v==="number")return '<c r="'+ref+'" s="2"><v>'+v+'</v></c>';
+        return '<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+X(v)+'</t></is></c>'}).join("")+'</row>'}).join("");
+    var W=[10,16,22,11,9,24,8,8,8,8,8,40], cols=W.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join("");
+    var NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    dlBlob(zipStore([
+      ["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+      ["_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+      ["xl/workbook.xml",H+'<workbook '+NS+' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="분기별 전망" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ["xl/_rels/workbook.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+      ["xl/styles.xml",H+'<styleSheet '+NS+'><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf numFmtId="3" applyNumberFormat="1"/></cellXfs></styleSheet>'],
+      ["xl/worksheets/sheet1.xml",H+'<worksheet '+NS+'><sheetViews><sheetView workbookViewId="0"><pane ySplit="'+(T.hdr+1)+'" topLeftCell="A'+(T.hdr+2)+'" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+cols+'</cols><sheetData>'+sd+'</sheetData></worksheet>']
+    ]),fcdlName(T,"xlsx"));
+  }
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fcdl]");if(!b)return;
+    var T=fcdlTable();if(!T)return;(b.getAttribute("data-fcdl")==="xlsx"?fcdlXlsx:fcdlCsv)(T)});
   /* 3페이지 기관·견해 표 접기(12/07): 최신순 5곳만 보이고 '전체 보기'로 펼침 */
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".tmore");if(!b)return;var t=document.getElementById(b.getAttribute("aria-controls"));if(!t)return;var o=t.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");b.querySelector("span").textContent=o?b.getAttribute("data-less"):b.getAttribute("data-more")});
   /* ---------- 기관 전망 자동 리서치 승인 칸(관리자 로그인 쿠키가 있을 때만 보임) ----------
@@ -3015,6 +3076,8 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
      items:["<b>외국계 평균</b> 5곳 → 18곳. 2027년 말(4Q27) 1,308원",
             "<b>2페이지 비교표</b> 글로벌 IB 11곳 평균(11/30 기준)과 최근 발표된 외국계 5곳을 블룸버그 컨센서스 옆에",
             "<b>블룸버그 컨센서스</b> 공개된 가장 최근 값(9/30 기준)을 날짜를 붙여 그래프에 다시 표시",
+            "<b>표 저장</b> 기관별 분기 전망·평균·집계를 CSV·엑셀 파일로 받기(2페이지 분기별 평균, 3페이지 위)",
+            "<b>3페이지 표</b> 최신순 5곳만 보이고 '전체 보기'로 펼침",
             "<b>모바일 앱</b> PC 화면 위쪽 링크는 빼고, 맨 아래에 모바일 버전 안내를 둠"],
      go:{href:"#p2",text:"2페이지 보기"}},
     {id:"2026-12-02-news-open",date:"2026.12.02",pop:false,title:"뉴스를 누르면 그 자리에서 펼쳐집니다",sub:"4페이지 뉴스에서 기사를 누르면 바로 원문 사이트로 넘어가지 않고, 제목·기자·첫 줄을 먼저 보여 줍니다.",

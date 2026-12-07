@@ -159,6 +159,7 @@ def build(s, D, log=print):
     <div class="head">
       <h2>분기별 평균 전망치</h2>
       <p class="muted small">단순평균은 1원 단위 반올림. 기관당 가장 최근 분기 경로 한 세트만 사용(기준일에서 {WINDOW}일 이내 발표분). 기관 목록은 고정이 아니라 새 전망이 나오면 바뀐다. 블룸버그 등 집계치는 중복 집계를 피하려고 넣지 않았다.</p>
+      <div class="seg dlbar" role="group" aria-label="전망 표 저장"><button type="button" data-fcdl="csv">표 저장(CSV)</button><button type="button" data-fcdl="xlsx">표 저장(엑셀)</button></div>
     </div>
 
     <div class="tbl">
@@ -341,9 +342,21 @@ def build(s, D, log=print):
 
 
     excluded_rows = "\n".join(ex_row(e) for e in [stale_ex(r) for r in stale] + D["excluded"])
+    # 12/07: 표 저장(CSV·엑셀)용 자료. 화면 JS 가 이걸로 파일을 만든다(서버 없이, ver2 는 ver2 자료로 따로 생성됨)
+    BAS = {"eop": "분기말", "avg": "분기평균", "": "미명시"}
+    def surl(lst):
+        return " ".join(u for _, u in (lst or [])) if not isinstance(lst, str) else ""
+    DL = {"asof": D["asof"], "q": QL,
+          "rows": [["외국계" if g == "f" else "국내", r["n"], r.get("sub", ""), r["pub"], BAS.get(r.get("basis", ""), r.get("basis", "")),
+                    r.get("note", ""), r["v"], surl(r["src"])]
+                   for g in ("f", "d") for r in sorted(G[g], key=lambda r: r["pub"], reverse=True)],
+          "avg": [[lab, [x["mean"] if x else None for x in ST[g]], [x["n"] if x else 0 for x in ST[g]]] for g, lab in (("f", "외국계"), ("d", "국내"))],
+          "agg": [[a["n"], a.get("sub", ""), a["date"], a["v"], surl(a["src"])] for a in D["agg"]]}
+    dl_json = json.dumps(DL, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     method = "\n".join(f"      <li>{t}</li>" for t in D["method"])
     nxt = "\n".join(f"      <li>{t}</li>" for t in D["next"])
-    p3 = f'''{grp_section("f", "foreign", "외국계 기관", D["foreign"])}
+    p3 = f'''<script type="application/json" id="fcdl">{dl_json}</script>
+{grp_section("f", "foreign", "외국계 기관", D["foreign"])}
 
   <!-- ============ 국내 ============ -->
 {grp_section("d", "domestic", "국내 기관", D["domestic"])}
