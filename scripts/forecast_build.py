@@ -214,6 +214,9 @@ def build(s, D, log=print):
 
 
     cons_rows = "\n".join(agg_row(a) for a in D["agg"])
+    # 12/07: 최근 공개된 개별 기관 전망(기사·보고서)을 컨센서스 옆에 나란히
+    ind_rows = (f'          <tr class="subhead"><td colspan="{NQ + 3}">비교용: 최근 공개된 개별 기관 전망</td></tr>\n'
+                + "".join(agg_row(a) + "\n" for a in D["aggInd"])) if D.get("aggInd") else ""
     consensus = f'''  <section id="consensus">
     <div class="head">
       <h2>블룸버그 컨센서스 비교</h2>
@@ -226,7 +229,7 @@ def build(s, D, log=print):
         <thead><tr><th>집계</th><th>기준일</th>{QH}<th>출처</th></tr></thead>
         <tbody>
 {cons_rows}
-          <tr class="subhead"><td colspan="{NQ + 3}">비교용: 이 자료의 기관 평균</td></tr>
+{ind_rows}          <tr class="subhead"><td colspan="{NQ + 3}">비교용: 이 자료의 기관 평균</td></tr>
 {ours("외국계 평균", "f", "f", "#foreign")}
 {ours("국내 평균", "d sq", "d", "#domestic")}
         </tbody>

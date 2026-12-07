@@ -589,6 +589,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
 .sitebar a{color:#c9ced8;text-decoration:none;padding:4px 12px;border-radius:999px;font-weight:500}
 .sitebar a:hover{color:#fff}
 .sitebar a[aria-current=page]{background:#fff;color:#16181d;font-weight:600}
+@media (hover:hover) and (pointer:fine){#sb-app{display:none}}
 .sitebar a:focus-visible{outline:2px solid #7ea2ff;outline-offset:2px}
 </style>
 <nav class="sitebar" aria-label="사이트"><div class="sitebar-in"><a href="/" id="sb-fx" aria-current="page">환율 조회</a><a href="/rates/" id="sb-rates">금리 모니터</a><a href="/contact/" id="sb-ask">문의·건의사항</a><!--whatsnew--><a href="/app/" id="sb-app">모바일 앱</a><!--/whatsnew--></div></nav>
@@ -899,6 +900,11 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
         <tbody>
           <tr><td class="inst"><span class="sw b dia" style="margin-right:8px;vertical-align:0"></span>블룸버그 컨센서스<span class="sub">MUFG 월간 FX 10월호 인용 · 공개된 가장 최근 값</span></td><td class="date">9/30 종가 기준</td><td class="n">1,360</td><td class="n">1,350</td><td class="n">1,340</td><td class="n">1,330</td><td class="n empty">–</td><td class="src"><a href="https://mufgresearch.com/fx/monthly-foreign-exchange-outlook-october-2026/" target="_blank" rel="noopener">MUFG 10월호</a></td></tr>
           <tr><td class="inst">블룸버그 IB 컨센서스<span class="sub">현대경제연구원 경제주평 인용 · 오래됨</span></td><td class="date">9/11 보고서</td><td class="n">1,422</td><td class="n">1,412</td><td class="n">1,400</td><td class="n">1,366</td><td class="n">1,383</td><td class="src"><a href="https://hri.co.kr/upload/board/1789367708694_26326fd60d32.pdf" target="_blank" rel="noopener">현대경제연구원 PDF</a></td></tr>
+          <tr class="subhead"><td colspan="8">비교용: 최근 공개된 개별 기관 전망</td></tr>
+          <tr><td class="inst">골드만삭스<span class="sub">4Q27만 공개 · 달러 약세 땐 1,250 아래 가능 · 평균 미포함</span></td><td class="date">11/24 브리핑</td><td class="n empty">–</td><td class="n empty">–</td><td class="n empty">–</td><td class="n empty">–</td><td class="n">1,280</td><td class="src"><a href="https://en.sedaily.com/economy/2026/11/24/goldman-sees-won-at-1280-next-year-doubts-bok-rate-tops-35" target="_blank" rel="noopener">서울경제</a> · <a href="https://view.asiae.co.kr/en/article/stock-etc/2026112416083351793" target="_blank" rel="noopener">아시아경제</a></td></tr>
+          <tr><td class="inst">ING<span class="sub">외국계 평균에 포함</span></td><td class="date">11/12 표</td><td class="n">1,325</td><td class="n">1,325</td><td class="n">1,300</td><td class="n">1,300</td><td class="n">1,275</td><td class="src"><a href="https://think.ing.com/forecasts/" target="_blank" rel="noopener">ING THINK Forecasts</a></td></tr>
+          <tr><td class="inst">OCBC<span class="sub">연말 값만 공개 · 외국계 평균에 포함</span></td><td class="date">11/2</td><td class="n">1,320</td><td class="n empty">–</td><td class="n empty">–</td><td class="n empty">–</td><td class="n">1,260</td><td class="src"><a href="https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721" target="_blank" rel="noopener">FXStreet</a></td></tr>
+          <tr><td class="inst">크레디아그리콜<span class="sub">연말 값만 공개 · 원문 미확인이라 평균 미포함</span></td><td class="date">10/30</td><td class="n">1,320</td><td class="n empty">–</td><td class="n empty">–</td><td class="n empty">–</td><td class="n">1,270</td><td class="src"><a href="https://www.exchangerates.org.uk/news/47615/2026-10-30-korean-won-credit-agricole-sees-usd-krw-at-1-270-in-2027.html" target="_blank" rel="noopener">exchangerates.org.uk</a></td></tr>
           <tr class="subhead"><td colspan="8">비교용: 이 자료의 기관 평균</td></tr>
           <tr class="ours"><td class="inst"><span class="sw f" style="margin-right:8px;vertical-align:0"></span>외국계 평균<span class="sub">5·4·4·4·4곳</span></td><td class="date">11/2~12/1 발표</td><td class="n">1,335</td><td class="n">1,343</td><td class="n">1,335</td><td class="n">1,329</td><td class="n">1,284</td><td class="src"><a href="#foreign">외국계 기관 표</a></td></tr>
           <tr class="ours"><td class="inst"><span class="sw d sq" style="margin-right:8px;vertical-align:0"></span>국내 평균<span class="sub">17·20·19·18·6곳</span></td><td class="date">10/27~12/1 발표</td><td class="n">1,331</td><td class="n">1,325</td><td class="n">1,319</td><td class="n">1,318</td><td class="n">1,324</td><td class="src"><a href="#domestic">국내 기관 표</a></td></tr>
@@ -906,6 +912,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
       </table>
     </div>
     <p class="small muted">로이터 월간 외환 폴도 10/27 이후 원화 중앙값이 실린 공개 기사를 찾지 못했다. 국내 설문 집계는 <a href="#aggregates">3페이지 기타 집계</a>에 있다.</p>
+    <p class="small muted">분기 값이 없어 표에 넣지 못한 개별 전망: iM증권 2027년 평균 1,280원(범위 1,200~1,450원, <a href="https://www.businesspost.co.kr/BP?command=article_view&num=448635" target="_blank" rel="noopener">비즈니스포스트</a>).</p>
   </section>
 <!--/FC:consensus-->
 
@@ -1264,6 +1271,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
     <span>환율 데이터: 서울외국환중개 매매기준율(<a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">한국은행 ECOS</a> 통계표 731Y001 제공, 공공데이터) · 최종 갱신 <span id="updStamp">2026-10-21</span></span>
     <span>실시간 시세: TradingView (FX_IDC:USDKRW) · 전망 작성 기준일 2026-12-02 · 공개 웹 출처 기반 조사 · Claude 작성</span>
     <span>방문 통계를 위해 접속 IP·대략적 위치·브라우저 정보를 90일간 기록합니다(사이트 운영자만 열람).</span>
+    <!--whatsnew--><span>휴대폰에서는 <a href="/app/">모바일 버전</a>도 쓸 수 있습니다(홈 화면 설치, 환율 알림).</span><!--/whatsnew-->
     <!--whatsnew--><span><button type="button" class="wn-open" id="wnOpen">업데이트 내역 보기</button></span><!--/whatsnew-->
   </footer>
 </div>
@@ -2971,6 +2979,9 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
    새 업데이트를 알리려면 WN 맨 앞에 항목을 하나 더하면 된다. */
 (function(){
   var WN=[
+    {id:"2026-12-07-agg-ind",date:"2026.12.07",pop:false,title:"블룸버그 비교표에 개별 기관 전망을 함께 실었습니다",sub:"2페이지 '블룸버그 컨센서스 비교'에 최근 공개된 골드만삭스·ING·OCBC·크레디아그리콜 전망을 나란히 놓았습니다.",
+     items:["<b>블룸버그 컨센서스</b> 공개된 가장 최근 값(9/30 기준)을 날짜를 붙여 그래프에 다시 표시",
+            "<b>모바일 앱</b> PC 화면 위쪽 링크는 빼고, 맨 아래에 모바일 버전 안내를 둠"]},
     {id:"2026-12-02-news-open",date:"2026.12.02",pop:false,title:"뉴스를 누르면 그 자리에서 펼쳐집니다",sub:"4페이지 뉴스에서 기사를 누르면 바로 원문 사이트로 넘어가지 않고, 제목·기자·첫 줄을 먼저 보여 줍니다.",
      items:["<b>펼친 칸</b> 제목, 기자, 송고 시각, 연합뉴스 RSS가 제공하는 첫 줄",
             "<b>전문</b> 저작권 때문에 옮겨 싣지 않습니다. '원문 보기'로 연합뉴스에서 읽어 주세요"]},

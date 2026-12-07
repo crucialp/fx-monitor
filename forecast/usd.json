@@ -696,7 +696,8 @@
   }
  ],
  "aggNotes": [
-  "로이터 월간 외환 폴도 10/27 이후 원화 중앙값이 실린 공개 기사를 찾지 못했다. 국내 설문 집계는 <a href=\"#aggregates\">3페이지 기타 집계</a>에 있다."
+  "로이터 월간 외환 폴도 10/27 이후 원화 중앙값이 실린 공개 기사를 찾지 못했다. 국내 설문 집계는 <a href=\"#aggregates\">3페이지 기타 집계</a>에 있다.",
+  "분기 값이 없어 표에 넣지 못한 개별 전망: iM증권 2027년 평균 1,280원(범위 1,200~1,450원, <a href=\"https://www.businesspost.co.kr/BP?command=article_view&num=448635\" target=\"_blank\" rel=\"noopener\">비즈니스포스트</a>)."
  ],
  "notes": [
   "<b>10월 표보다 30원 안팎 낮아졌다.</b> 4Q26 평균이 외국계 1,364 → 1,335원, 국내 1,366 → 1,331원. 10월 하순 연저점(1,322.6원)과 11월 1,330~1,358원 흐름이 반영됐다.",
@@ -1398,5 +1399,83 @@
   }
  ],
  "ownNote": "own = 설문 응답이 더 최근이라 본 사이트 평균에서는 뺀 같은 기관의 자체 보고서 경로. 본 사이트는 쓰지 않고, ver2(설문 인용 불가)가 설문 행(svy) 대신 이 행을 쓴다(v2/build_v2.py). ex = 본 사이트 '평균에서 뺀 자료'의 같은 행 이름(ver2 에서는 그 행을 지움).",
- "bloombergAsof": "9/30"
+ "bloombergAsof": "9/30",
+ "aggInd": [
+  {
+   "n": "골드만삭스",
+   "sub": "4Q27만 공개 · 달러 약세 땐 1,250 아래 가능 · 평균 미포함",
+   "date": "11/24 브리핑",
+   "v": [
+    null,
+    null,
+    null,
+    null,
+    1280
+   ],
+   "src": [
+    [
+     "서울경제",
+     "https://en.sedaily.com/economy/2026/11/24/goldman-sees-won-at-1280-next-year-doubts-bok-rate-tops-35"
+    ],
+    [
+     "아시아경제",
+     "https://view.asiae.co.kr/en/article/stock-etc/2026112416083351793"
+    ]
+   ]
+  },
+  {
+   "n": "ING",
+   "sub": "외국계 평균에 포함",
+   "date": "11/12 표",
+   "v": [
+    1325,
+    1325,
+    1300,
+    1300,
+    1275
+   ],
+   "src": [
+    [
+     "ING THINK Forecasts",
+     "https://think.ing.com/forecasts/"
+    ]
+   ]
+  },
+  {
+   "n": "OCBC",
+   "sub": "연말 값만 공개 · 외국계 평균에 포함",
+   "date": "11/2",
+   "v": [
+    1320,
+    null,
+    null,
+    null,
+    1260
+   ],
+   "src": [
+    [
+     "FXStreet",
+     "https://www.fxstreet.com/news/south-korean-won-moderate-appreciation-with-two-way-risks-ocbc-202611021721"
+    ]
+   ]
+  },
+  {
+   "n": "크레디아그리콜",
+   "sub": "연말 값만 공개 · 원문 미확인이라 평균 미포함",
+   "date": "10/30",
+   "v": [
+    1320,
+    null,
+    null,
+    null,
+    1270
+   ],
+   "src": [
+    [
+     "exchangerates.org.uk",
+     "https://www.exchangerates.org.uk/news/47615/2026-10-30-korean-won-credit-agricole-sees-usd-krw-at-1-270-in-2027.html"
+    ]
+   ]
+  }
+ ]
 }
