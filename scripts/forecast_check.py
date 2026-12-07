@@ -40,7 +40,7 @@ for g in ("f", "d"):
 for g, sec in (("f", "foreign"), ("d", "domestic")):
     part = s[s.index(f'<section id="{sec}">'):]
     table = part[part.index("<tbody>"):part.index("</tbody>")]
-    rows = re.findall(r"<tr>(.*?)</tr>", table, re.S)
+    rows = re.findall(r'<tr(?: class="x")?>(.*?)</tr>', table, re.S)   # 12/07: 접힌 행(class="x")도 검사
     seen = set()
     for row in rows:
         name = re.sub(r"<[^>]+>", "", re.search(r'<td class="inst">(.*?)(?:<span|</td>)', row, re.S).group(1)).strip()

@@ -281,9 +281,27 @@ def build(s, D, log=print):
                 + f'</td><td class="dir"><span class="dirtag">{esc(v["dir"])}</span></td><td class="view">{v["view"]}</td><td class="src">{src(v["src"])}</td></tr>')
 
 
+    FOLD_N = 5   # 12/07 사용자: 표는 최신순 5곳만, 나머지는 '전체 보기'로
+
+    def vdate(v):   # 견해 표 sub 의 "M/D" 중 가장 늦은 날(9월 이후는 기준일 해, 그 전은 다음 해로 봄)
+        ds = [(int(a), int(b)) for a, b in re.findall(r"(\d{1,2})/(\d{1,2})", v.get("sub", ""))]
+        if not ds:
+            return ""
+        y = int(D["asof"][:4])
+        return max(f"{y if m >= 7 else y + 1}-{m:02d}-{dd:02d}" for m, dd in ds)
+
+    def fold(rows, tid):
+        out = "\n".join(r if i < FOLD_N else r.replace("<tr>", '<tr class="x">', 1) for i, r in enumerate(rows))
+        if len(rows) <= FOLD_N:
+            return out, "", ""
+        more = f"전체 보기 · {len(rows) - FOLD_N}곳 더"
+        btn = (f'    <button type="button" class="tmore" aria-controls="{tid}" aria-expanded="false" data-more="{more}" data-less="접기">'
+               f'<span>{more}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>\n')
+        return out, f' fold" id="{tid}', btn
+
     def grp_section(g, sec, title, P):
-        rows = "\n".join(inst_row(r) for r in G[g])
-        views = "\n".join(view_row(v) for v in P.get("views", []))
+        rows, fa, fb = fold([inst_row(r) for r in sorted(G[g], key=lambda r: r["pub"], reverse=True)], f"{sec}-inst")
+        views, va, vb = fold([view_row(v) for v in sorted(P.get("views", []), key=vdate, reverse=True)], f"{sec}-views")
         foot = "".join(f'    <p class="small muted">{t}</p>\n' for t in P.get("foot", []))
         vfoot = "".join(f'    <p class="small muted">{t}</p>\n' for t in P.get("viewFoot", []))
         return f'''  <section id="{sec}">
@@ -291,7 +309,7 @@ def build(s, D, log=print):
       <h2><span class="sw {g}" style="width:12px;height:12px;margin-right:8px;vertical-align:2px"></span>{title}</h2>
       <p class="muted small">{P["head"]}</p>
     </div>
-    <div class="tbl">
+    <div class="tbl{fa}">
       <table>
         {HEAD}
         <tbody>
@@ -299,9 +317,9 @@ def build(s, D, log=print):
         </tbody>
       </table>
     </div>
-{foot}
+{fb}{foot}
     <h3>{P.get("viewTitle", "기관별 견해 요약")}</h3>
-    <div class="tbl">
+    <div class="tbl{va}">
       <table>
         <thead><tr><th>기관</th><th>방향</th><th>핵심 근거·수준</th><th>출처</th></tr></thead>
         <tbody>
@@ -309,7 +327,7 @@ def build(s, D, log=print):
         </tbody>
       </table>
     </div>
-{vfoot}  </section>'''
+{vb}{vfoot}  </section>'''
 
 
     def ex_row(e):
