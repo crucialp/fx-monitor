@@ -283,6 +283,8 @@ def build(s, D, log=print):
 
 
     FOLD_N = 5   # 12/07 사용자: 표는 최신순 5곳만, 나머지는 '전체 보기'로
+    # 12/07 사용자: 분기 값이 다 있는 기관이 먼저, 같은 개수면 최신순
+    FULL_FIRST = lambda r: (sum(v is not None for v in r["v"]), r["pub"])
 
     def vdate(v):   # 견해 표 sub 의 "M/D" 중 가장 늦은 날(9월 이후는 기준일 해, 그 전은 다음 해로 봄)
         ds = [(int(a), int(b)) for a, b in re.findall(r"(\d{1,2})/(\d{1,2})", v.get("sub", ""))]
@@ -301,7 +303,7 @@ def build(s, D, log=print):
         return out, f' fold" id="{tid}', btn
 
     def grp_section(g, sec, title, P):
-        rows, fa, fb = fold([inst_row(r) for r in sorted(G[g], key=lambda r: r["pub"], reverse=True)], f"{sec}-inst")
+        rows, fa, fb = fold([inst_row(r) for r in sorted(G[g], key=FULL_FIRST, reverse=True)], f"{sec}-inst")
         views, va, vb = fold([view_row(v) for v in sorted(P.get("views", []), key=vdate, reverse=True)], f"{sec}-views")
         foot = "".join(f'    <p class="small muted">{t}</p>\n' for t in P.get("foot", []))
         vfoot = "".join(f'    <p class="small muted">{t}</p>\n' for t in P.get("viewFoot", []))
@@ -349,7 +351,7 @@ def build(s, D, log=print):
     DL = {"asof": D["asof"], "q": QL,
           "rows": [["외국계" if g == "f" else "국내", r["n"], r.get("sub", ""), r["pub"], BAS.get(r.get("basis", ""), r.get("basis", "")),
                     r.get("note", ""), r["v"], surl(r["src"])]
-                   for g in ("f", "d") for r in sorted(G[g], key=lambda r: r["pub"], reverse=True)],
+                   for g in ("f", "d") for r in sorted(G[g], key=FULL_FIRST, reverse=True)],
           "avg": [[lab, [x["mean"] if x else None for x in ST[g]], [x["n"] if x else 0 for x in ST[g]]] for g, lab in (("f", "외국계"), ("d", "국내"))],
           "agg": [[a["n"], a.get("sub", ""), a["date"], a["v"], surl(a["src"])] for a in D["agg"]]}
     dl_json = json.dumps(DL, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
