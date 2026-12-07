@@ -89,7 +89,10 @@ function surprises(evs, now, ccs) {
   const out = [];
   for (const e of (evs && evs.events) || []) {
     if (!ccs.includes(e.cc) || !(e.k in HAWK_UP) || e.actual == null || e.forecast == null) continue;
-    if (e.t * 60000 > now || e.t * 60000 < now - 18 * 3600e3) continue;
+    // 월요일은 금요일 밤 미국 지표(고용 등)가 주말을 건너 첫 거래일에 반영되므로 72시간(12/07 금요일 고용 쇼크를 못 잡음)
+    const mon = new Date(now + 9 * 3600e3).getUTCDay() === 1;
+    if (e.t * 60000 > now || e.t * 60000 < now - (mon ? 72 : 18) * 3600e3) continue;
+    const old = now - e.t * 60000 > 18 * 3600e3 ? `, ${md(e.t * 60000)} 발표` : "";
     const a = parseFloat(String(e.actual).replace(/[,%K]/g, "")), f = parseFloat(String(e.forecast).replace(/[,%K]/g, ""));
     if (!Number.isFinite(a) || !Number.isFinite(f) || a === f) continue;
     const hawk = (a > f ? 1 : -1) * HAWK_UP[e.k], lab = e.label.replace(/\(.*$/, "");
@@ -99,7 +102,7 @@ function surprises(evs, now, ccs) {
     const MEAN = { claims: ["고용 둔화", "고용 양호"], unemp: ["고용 둔화", "고용 양호"], nfp: ["고용 양호", "고용 둔화"], gdp: ["성장 양호", "성장 둔화"],
       cpi: ["물가 압력", "물가 둔화"], ppi: ["물가 압력", "물가 둔화"], pce: ["물가 압력", "물가 둔화"], rate: ["긴축", "완화"] }[e.k];
     const mean = MEAN ? ` → ${MEAN[hi ? 0 : 1]}` : "";
-    out.push({ hawk, short: `${lab} 예상 ${hi ? "상회" : "하회"}`, text: `${e.label} 예상보다 ${cmp}(${e.actual}, 예상 ${e.forecast})${mean}` });
+    out.push({ hawk, short: `${lab} 예상 ${hi ? "상회" : "하회"}`, text: `${e.label} 예상보다 ${cmp}(${e.actual}, 예상 ${e.forecast}${old})${mean}` });
   }
   return out;
 }
@@ -211,11 +214,16 @@ function fxBrief(usd, jpy, eur, dxy, yen, cny, oil, u10, kospi, evs, news, wire,
     const nc = newsCause(n1.t);
     if (nc && nc.dir) ds.push({ e: nc.dir, s: 0.9, text: `기사가 든 원인: ${nc.c}(${n1.s} ${hm(n1.m * 60000)})` });
   }
+  const factors = factorList(ds, dropWire(wireFactors(wire, "fx", now), decisions(evs, now, { KR: { 인상: 1, 인하: 1, 동결: 1 }, US: { 인상: 1, 인하: 1, 동결: 1 } }, 72)));
+  // 잡힌 요인이 전부 반대쪽이면(12/07 원화 강세인데 상승 요인만 나옴) 시세·외신으로 안 잡히는 국내 수급이 움직인 것으로 적는다
+  const side = D > 0 ? "up" : "down";
+  if (!U.stale && D && Math.abs(U.d) >= 2 && factors.length && !factors.some((x) => x.side === side))
+    factors.unshift({ text: D > 0 ? "위 요인 밖의 원화 약세: 수입 결제·해외 투자 달러 매수 등 국내 수급 추정" : "위 요인 밖의 원화 강세: 수출업체 달러 매도(네고) 등 국내 수급 추정", side });
   return {
     title: (U.stale ? "지난 거래일 " : "") + pre + f,
     lines, links, asof: `${md(U.at)} ${hm(U.at)}`,
     factorHead: U.stale ? "달러/원 움직임 요인 (추정 · 전일 대비 시세 · 큰 순서)" : "달러/원 움직임 요인 (추정 · 큰 순서)",
-    factors: factorList(ds, dropWire(wireFactors(wire, "fx", now), decisions(evs, now, { KR: { 인상: 1, 인하: 1, 동결: 1 }, US: { 인상: 1, 인하: 1, 동결: 1 } }, 72))),
+    factors,
     src: "Yahoo Finance(환율·달러인덱스·유가) · 네이버 증권(외국인 매매·미국채) · 경제 캘린더(Nasdaq·ForexFactory·회의 일정표) · " + WIRE_SRC,
   };
 }
@@ -363,6 +371,6 @@ async function build(origin, k, c) {
 export const onRequestGet = (ctx) => {
   const u = new URL(ctx.request.url), origin = u.origin, k = u.searchParams.get("k") || "fx", c = u.searchParams.get("c") || "usd";
   if ((k !== "fx" && k !== "rate") || !["usd", "jpy", "eur"].includes(c)) return new Response("Not Found", { status: 404 });
-  return cached(ctx, `brief-v16-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
+  return cached(ctx, `brief-v17-${k}${k === "fx" && c !== "usd" ? "-" + c : ""}`, 60, () => build(origin, k, c), 300);
 };
 export const onRequestOptions = options;

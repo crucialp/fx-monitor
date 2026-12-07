@@ -58,8 +58,13 @@ const HAWK = "(?:hikes?|hiking|hiked|raise rates|raising rates|rate (?:increases
 const DOVE = "(?:cuts?|cutting|easing|ease policy|dovish|lower rates|rate reductions?)";
 // "hike bets fade" 처럼 기대가 꺾였다는 말(쉼표 너머 다른 구절의 'falling oil' 등은 안 봄)
 const BETS_FADE = "[^.,;]{0,25}\\b(?:bets|odds|expectations|hopes|pricing)\\b[^.,;]{0,15}\\b(?:fade[sd]?|pared|eas(?:e|es|ed)|recede[sd]?|dwindl\\w*|cool(?:s|ed)?|slip(?:s|ped)?|falls?|fell|drop(?:s|ped)?)\\b";
+const FADE_PRE = "\\b(?:receding|fading|waning|diminish(?:ing|ed)|dwindling|reduced|lower(?:ed)?|cooling|ebbing|trimm(?:ed|ing)|trims?|par(?:e|es|ed|ing)(?: back)?|scal(?:e|es|ed|ing)[- ]back|unwind(?:s|ing)?)\\s+(?:[\\w'-]+\\s+){0,3}?";
+const BETS_N = "(?:bets|odds|expectations|pricing|wagers)\\b";
 function policy(h, subj) {
   if (!new RegExp(subj, "i").test(h)) return 0;
+  // 꺾였다는 말이 앞에 오는 꼴: "receding Fed hike bets", "fading rate-cut expectations", "traders pare hike bets"(12/07 인상 신호로 거꾸로 읽음)
+  if (new RegExp(`${FADE_PRE}(?:rate[- ])?cut\\s+${BETS_N}`, "i").test(h)) return 1;
+  if (new RegExp(`${FADE_PRE}(?:rate[- ])?(?:hike|tightening)\\s+${BETS_N}`, "i").test(h)) return -1;
   if (new RegExp(`(?:cut|easing)${BETS_FADE}|no (?:rush|hurry|need) to cut|against (?:a |more |further )?(?:rate )?cuts?|hard to (?:support|justify)[^.]{0,20}cut|skeptic\\w*[^.]{0,20}cut|oppose[sd]? (?:a |more )?(?:rate )?cuts?`, "i").test(h)) return 1;
   if (new RegExp(`(?:hike|tighten\\w*)${BETS_FADE}|hawkish[^.]{0,20}(?:worries|fears|bets|concerns|outlook)[^.]{0,10}(?:ebbs?|fade[sd]?|eas(?:e|es|ed)|recede[sd]?)|against (?:a |more )?(?:rate )?hikes?|no (?:rush|need) to (?:hike|raise)|oppose[sd]? (?:a )?(?:rate )?hikes?|pause (?:in |on )?(?:rate )?hikes|skip (?:a )?hike|end (?:of |to )?(?:rate )?hikes|stop hiking`, "i").test(h)) return -1;
   if (new RegExp(`\\b${HAWK}\\b`, "i").test(h)) return 1;
@@ -88,7 +93,12 @@ function classify(title) {
   if (/korea|\bkrw\b/i.test(h) && (d = dir(h, "\\bwon\\b|\\bkrw\\b"))) return { cat: "won", w: 1, fx: -d, kr: 0, ko: d > 0 ? "원화 강세 보도" : "원화 약세 보도" };
   if ((d = dir(h, "(?:south )?korea(?:'s|n)? (?:\\w+ )?exports?"))) return { cat: "krexp", w: 0.8, fx: -d, kr: 0, ko: d > 0 ? "한국 수출 호조" : "한국 수출 부진" };
   // 미국 통화정책·지표·금리
-  if (!OTHER_SUBJ.test(h) && (d = policy(h, FED))) return { cat: "fed", w: 0.95, fx: d, kr: d, ko: d > 0 ? "연준 금리 인상(긴축) 쪽 신호" : "연준 금리 인하(완화) 쪽 신호" };
+  if (!OTHER_SUBJ.test(h) && (d = policy(h, FED))) {
+    // 기대가 꺾였다는 제목은 '인하 신호'가 아니라 '인상 기대 후퇴'로 적는다(12/07)
+    const fadeHike = new RegExp(`${FADE_PRE}(?:rate[- ])?(?:hike|tightening)\\s+${BETS_N}|(?:hike|tighten\\w*)${BETS_FADE}`, "i").test(h);
+    const fadeCut = new RegExp(`${FADE_PRE}(?:rate[- ])?cut\\s+${BETS_N}|(?:cut|easing)${BETS_FADE}`, "i").test(h);
+    return { cat: "fed", w: 0.95, fx: d, kr: d, ko: d < 0 && fadeHike ? "연준 금리 인상 기대 후퇴" : d > 0 && fadeCut ? "연준 금리 인하 기대 후퇴" : d > 0 ? "연준 금리 인상(긴축) 쪽 신호" : "연준 금리 인하(완화) 쪽 신호" };
+  }
   if (!FOREIGN.test(h) && !NATADJ.test(h)) {
     // 지표 발표 속보: "Actual 0.4% (Forecast 0.3%..." · "3.1% vs 3.2% expected" → 예상보다 높으면 매파(달러·금리 올리는 쪽)
     const AF = h.match(/actual[:\s]+(-?\d+(?:\.\d+)?\s*[%kKmMbB]?)\s*\(?\s*(?:forecast|f'cast|exp(?:ected)?|est(?:imate)?|consensus)[:\s]+(-?\d+(?:\.\d+)?\s*[%kKmMbB]?)/i)
@@ -112,9 +122,13 @@ function classify(title) {
     const INF = "inflation|\\bcpi\\b|\\bpce\\b|\\bppi\\b|core prices|consumer prices";
     if (near(INF, HOT).test(h)) return { cat: "data", w: 0.9, fx: 1, kr: 1, ko: "미국 물가 예상보다 높음" };
     if (near(INF, COOL).test(h)) return { cat: "data", w: 0.9, fx: -1, kr: -1, ko: "미국 물가 둔화" };
-    const JOB = "payrolls|nonfarm|jobs report|\\bjobs\\b|job growth|hiring|employment(?! rate)";
+    const JOB = "payrolls|nonfarm|\\bnfp\\b|jobs report|\\bjobs\\b|job growth|hiring|employment(?! rate)";
     if (near(JOB, "(?:beats?|tops?|surges?|jumps?|strong(?:er)?|robust|above|(?:more|better|stronger) than expected)").test(h)) return { cat: "data", w: 0.9, fx: 1, kr: 1, ko: "미국 고용 강함" };
-    if (near(JOB, "(?:miss(?:es|ed)?|weak(?:er)?|slump(?:s|ed)?|falls?|declines?|below|cool(?:s|ed)?|slow(?:s|ed)?)").test(h)) return { cat: "data", w: 0.9, fx: -1, kr: -1, ko: "미국 고용 약함" };
+    // 꾸밈말이 앞에 오는 꼴: "despite soft US NFP data", "strong US jobs report"(12/07 '유로 약세'로만 읽힘)
+    const JOBN = "(?:us\\s+)?(?:nfp|nonfarm payrolls|payrolls|jobs(?: report| data)?|job data|employment (?:data|report)|labou?r (?:data|market data))\\b";
+    if (new RegExp(`\\b(?:strong(?:er)?|robust|solid|blowout|hot(?:ter)?)\\s+${JOBN}`, "i").test(h)) return { cat: "data", w: 0.9, fx: 1, kr: 1, ko: "미국 고용 강함" };
+    if (new RegExp(`\\b(?:soft(?:er)?|weak(?:er)?|disappointing|dismal|poor)\\s+${JOBN}`, "i").test(h)) return { cat: "data", w: 0.9, fx: -1, kr: -1, ko: "미국 고용 약함" };
+    if (near(JOB, "(?:miss(?:es|ed)?|weak(?:er)?|soft(?:er)?|shock|slump(?:s|ed)?|falls?|declines?|below|cool(?:s|ed)?|slow(?:s|ed)?)").test(h)) return { cat: "data", w: 0.9, fx: -1, kr: -1, ko: "미국 고용 약함" };
     if ((d = dir(h, "unemployment(?: rate)?|jobless (?:claims|rate)"))) return { cat: "data", w: 0.85, fx: -d, kr: -d, ko: d > 0 ? "미국 실업 지표 악화" : "미국 실업 지표 개선" };
     if (/\b(?:rising|higher|surging|climbing|soaring|jumping)\s+(?:US\s+)?(?:treasury\s+|bond\s+)?yields\b/i.test(h)) return { cat: "ust", w: 0.85, fx: 1, kr: 1, ko: "미 국채 금리 상승" };
     if (/\b(?:falling|lower|sliding|declining|tumbling|retreating)\s+(?:US\s+)?(?:treasury\s+|bond\s+)?yields\b/i.test(h)) return { cat: "ust", w: 0.85, fx: -1, kr: -1, ko: "미 국채 금리 하락" };
