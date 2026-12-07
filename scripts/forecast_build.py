@@ -390,14 +390,15 @@ def build(s, D, log=print):
     put("consensus", consensus)
     put("now", now)
     put("p3", p3)
-    BL = '        <span><span class="sw dash b"></span><span class="sw b dia"></span>블룸버그 컨센서스</span>'
+    BA = f'({D["bloombergAsof"]} 기준)' if D.get("bloombergAsof") else ""   # 12/07: 새 인용이 없어 가장 최근 값을 기준일 붙여 그림
+    BL = f'        <span><span class="sw dash b"></span><span class="sw b dia"></span>블룸버그 컨센서스{BA}</span>'
     put("blg", BL if any(v is not None for v in D["bloomberg"]) else "")
 
     js_inst = "  var INST={\n" + ",\n".join(
         f"    {g}:{{" + ",".join(f'"{r["n"]}":[' + ",".join("null" if v is None else str(r0(v)) for v in r["v"]) + "]" for r in G[g]) + "}" for g in ("f", "d")) + "\n  };"
     s = re.sub(r"  var INST=\{.*?\n  \};", lambda m: js_inst, s, count=1, flags=re.S)
     b = D["bloomberg"]
-    s = re.sub(r'(\{key:"b",label:"블룸버그 컨센서스",short:"블룸버그",shape:"r",st:)\[[^\]]*\]', lambda m: m.group(1) + "[" + ",".join("null" if v is None else str(v) for v in b) + "]", s, count=1)
+    s = re.sub(r'\{key:"b",label:"블룸버그 컨센서스[^"]*",short:"블룸버그[^"]*",shape:"r",st:\[[^\]]*\]', lambda m: '{key:"b",label:"블룸버그 컨센서스' + BA + '",short:"블룸버그' + BA + '",shape:"r",st:[' + ",".join("null" if v is None else str(v) for v in b) + "]", s, count=1)
     s = re.sub(r"전망 작성 기준일 \d{4}-\d{2}-\d{2} · 공개 웹 출처", f"전망 작성 기준일 {D['asof']} · 공개 웹 출처", s)
     log(f"기준일 {D['asof']} · 평균 대상 {cut} 이후 · 외국계 {nf}곳 · 국내 {nd}곳 · 기간 지나 빠짐 {len(stale)}곳")
     for g in ("f", "d"):

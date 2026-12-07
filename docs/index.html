@@ -816,7 +816,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
         <span><span class="sw dash f"></span><span class="sw f"></span>외국계 평균 전망</span>
         <span><span class="sw dash d"></span><span class="sw d sq"></span>국내 평균 전망</span>
 <!--FC:blg-->
-
+        <span><span class="sw dash b"></span><span class="sw b dia"></span>블룸버그 컨센서스(9/30 기준)</span>
 <!--/FC:blg-->
       </div>
       <div id="chart" tabindex="0" aria-label="매매기준율 추이와 분기별 전망 차트. 좌우 화살표 키로 날짜를 이동하고, Shift를 누르면 20영업일씩 이동한다. 같은 수치는 아래 표에 있다.">
@@ -889,7 +889,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
   <section id="consensus">
     <div class="head">
       <h2>블룸버그 컨센서스 비교</h2>
-      <p class="muted small">블룸버그 원/달러 컨센서스는 터미널 자료라 공개 보고서가 인용할 때만 볼 수 있다. MUFG 월간 FX 11월호부터(12월호도 같음) 블룸버그 컨센서스 행에서 원화가 빠졌고, 10/27 이후 원화 컨센서스를 인용한 공개 자료는 찾지 못했다. 그래서 아래 두 값은 오래된 참고치로만 남기고 차트에서는 내렸다.</p>
+      <p class="muted small">블룸버그 원/달러 컨센서스는 터미널 자료라 공개 보고서가 인용할 때만 볼 수 있다. MUFG 월간 FX 11월호부터(12월호도 같음) 블룸버그 컨센서스 행에서 원화가 빠져, 공개된 가장 최근 값은 10월호의 9/30 기준이다. 그래프에는 이 값을 기준일을 붙여 그린다.</p>
     </div>
 
     <h3>분기별 비교</h3>
@@ -897,7 +897,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
       <table>
         <thead><tr><th>집계</th><th>기준일</th><th class="n">4Q26</th><th class="n">1Q27</th><th class="n">2Q27</th><th class="n">3Q27</th><th class="n">4Q27</th><th>출처</th></tr></thead>
         <tbody>
-          <tr><td class="inst">블룸버그 컨센서스<span class="sub">MUFG 월간 FX 10월호 인용 · 오래됨(9/30 기준) · 차트에서 내림</span></td><td class="date">9/30 종가 기준</td><td class="n">1,360</td><td class="n">1,350</td><td class="n">1,340</td><td class="n">1,330</td><td class="n empty">–</td><td class="src"><a href="https://mufgresearch.com/fx/monthly-foreign-exchange-outlook-october-2026/" target="_blank" rel="noopener">MUFG 10월호</a></td></tr>
+          <tr><td class="inst"><span class="sw b dia" style="margin-right:8px;vertical-align:0"></span>블룸버그 컨센서스<span class="sub">MUFG 월간 FX 10월호 인용 · 공개된 가장 최근 값</span></td><td class="date">9/30 종가 기준</td><td class="n">1,360</td><td class="n">1,350</td><td class="n">1,340</td><td class="n">1,330</td><td class="n empty">–</td><td class="src"><a href="https://mufgresearch.com/fx/monthly-foreign-exchange-outlook-october-2026/" target="_blank" rel="noopener">MUFG 10월호</a></td></tr>
           <tr><td class="inst">블룸버그 IB 컨센서스<span class="sub">현대경제연구원 경제주평 인용 · 오래됨</span></td><td class="date">9/11 보고서</td><td class="n">1,422</td><td class="n">1,412</td><td class="n">1,400</td><td class="n">1,366</td><td class="n">1,383</td><td class="src"><a href="https://hri.co.kr/upload/board/1789367708694_26326fd60d32.pdf" target="_blank" rel="noopener">현대경제연구원 PDF</a></td></tr>
           <tr class="subhead"><td colspan="8">비교용: 이 자료의 기관 평균</td></tr>
           <tr class="ours"><td class="inst"><span class="sw f" style="margin-right:8px;vertical-align:0"></span>외국계 평균<span class="sub">5·4·4·4·4곳</span></td><td class="date">11/2~12/1 발표</td><td class="n">1,335</td><td class="n">1,343</td><td class="n">1,335</td><td class="n">1,329</td><td class="n">1,284</td><td class="src"><a href="#foreign">외국계 기관 표</a></td></tr>
@@ -1289,7 +1289,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
   var SER=[
     {key:"f",label:"외국계 평균",short:"외국계",shape:"c",st:QL.map(function(_,i){return qstat(INST.f,i)})},
     {key:"d",label:"국내 평균",short:"국내",shape:"s",st:QL.map(function(_,i){return qstat(INST.d,i)})},
-    {key:"b",label:"블룸버그 컨센서스",short:"블룸버그",shape:"r",st:[null,null,null,null,null].map(function(v){return v==null?null:{mean:v}})}
+    {key:"b",label:"블룸버그 컨센서스(9/30 기준)",short:"블룸버그(9/30 기준)",shape:"r",st:[1360,1350,1340,1330,null].map(function(v){return v==null?null:{mean:v}})}
   ];
   var KRW_INST=INST, KRW_SER=SER;
   /* 2페이지 통화별 표시: 실제 값(fa)·전망 평균(ff)·기관 값(fi) 자릿수, 차이 단위(u, dd/ad 자리), 세로축 여백 */
