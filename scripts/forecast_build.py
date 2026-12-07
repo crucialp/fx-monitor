@@ -214,9 +214,13 @@ def build(s, D, log=print):
 
 
     cons_rows = "\n".join(agg_row(a) for a in D["agg"])
-    # 12/07: 최근 공개된 개별 기관 전망(기사·보고서)을 컨센서스 옆에 나란히
-    ind_rows = (f'          <tr class="subhead"><td colspan="{NQ + 3}">비교용: 최근 공개된 개별 기관 전망</td></tr>\n'
-                + "".join(agg_row(a) + "\n" for a in D["aggInd"])) if D.get("aggInd") else ""
+    # 12/07 사용자: 외국계 기관 중 가장 최근 발표 5곳을 최신순으로(빌드할 때마다 inst 에서 자동으로 고름)
+    IND_N = 5
+    fresh = sorted((r for r in D["inst"] if r["g"] == "f" and not r.get("svy")), key=lambda r: r["pub"], reverse=True)[:IND_N]
+    ind = [{"n": r["n"], "sub": " · ".join(x for x in (r.get("sub", ""), r.get("note", "")) if x), "date": f'{int(r["pub"][5:7])}/{int(r["pub"][8:10])} 발표',
+            "v": r["v"], "src": r["src"][:1]} for r in fresh]
+    ind_rows = (f'          <tr class="subhead"><td colspan="{NQ + 3}">비교용: 최근 발표된 외국계 기관 {len(ind)}곳(최신순)</td></tr>\n'
+                + "".join(agg_row(a) + "\n" for a in ind)) if ind else ""
     consensus = f'''  <section id="consensus">
     <div class="head">
       <h2>블룸버그 컨센서스 비교</h2>
