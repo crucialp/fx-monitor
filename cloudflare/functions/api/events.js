@@ -246,6 +246,42 @@ async function naverSearch(spec, ds, lo, hi, budget) {
   return { t: null, n: ok.length, checked: list.length, fails };
 }
 
+// 일본 GDP 실제치: Nasdaq 이 일본 지표 실제치를 반나절 넘게 비워 두는 날이 있다(2026-12-08 2차 속보: 08:50 발표, 10시 넘어도 빈칸).
+// 그래서 발표 뒤에도 비어 있으면 그날 네이버 뉴스 검색 결과(제목·요약)에서 '일본 … GDP … 연율 … N% 감소/증가' 문장을 읽는다.
+// 예: '일본 내각부가 발표한 … 3분기(7~9월) 연율 환산 실질 국내총생산(GDP) 확정치는 0.8% 감소해 속보치였던 0.1% 감소에서 하향'
+// → '연율' 뒤 첫 숫자(0.8% 감소 → -0.8%). 기사 2곳 이상이 같은 값이면 그 값, 1곳뿐이면 그 값(다른 값과 갈리면 쓰지 않음).
+function readJpGdp(html) {
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#\d+;|&[a-z]+;/g, " ").replace(/\s+/g, " ");
+  const vals = [];
+  for (const s of text.split(/(?<=다)\.\s|(?<=[.!?…])\s(?=[^\d])/)) {
+    if (!/일본|日/.test(s) || !/GDP|국내총생산/.test(s)) continue;
+    const i = s.indexOf("연율");
+    if (i < 0) continue;
+    const m = /(마이너스\s*)?([+\-−]?\d+(?:\.\d+)?)\s*%\s*(감소|증가|성장|역성장|하락|상승|위축)?/.exec(s.slice(i, i + 120));
+    if (!m) continue;
+    let v = parseFloat(m[2].replace("−", "-"));
+    if (m[1] || /감소|역성장|하락|위축/.test(m[3] || "")) v = -Math.abs(v);
+    vals.push(v.toFixed(1));
+  }
+  const cnt = {};
+  for (const v of vals) cnt[v] = (cnt[v] || 0) + 1;
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+  if (!top.length || (top.length > 1 && top[0][1] === top[1][1])) return null;
+  return { v: top[0][0], n: top[0][1], all: vals.length };
+}
+async function jpGdpFromNews(ds, budget) {
+  if (budget.left < 2) return { skipped: true };
+  budget.left -= 2;
+  const d = ds.replace(/-/g, ".");
+  const pages = await Promise.all([0, 1].map(async (sort) => {
+    const r = await fetch(`https://search.naver.com/search.naver?where=news&query=${encodeURIComponent("일본 GDP 연율")}&sort=${sort}&pd=3&ds=${d}&de=${d}`, { headers: UA, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error(`네이버 검색 HTTP ${r.status}`);
+    return r.text();
+  }));
+  const got = readJpGdp(pages.join(" "));
+  return got ? { t: 1, ...got } : { t: null };
+}
+
 // 찾은 결과는 엣지 캐시에: 기사를 다 열어 보고 찾았으면 한 달, 일부 못 열었으면 1시간(더 이른 속보가 빠졌을 수 있음),
 // 못 찾았으면 5분 뒤 다시(하루 지난 날은 하루 뒤). ?fresh=1 이면 캐시 없이.
 async function lookup(ctx, name, fresh, at, run) {
@@ -349,6 +385,14 @@ export async function onRequestGet(ctx) {
           tsrc: `언론 ${st.n}곳 첫 속보`, turl: st.url, ...(fresh ? { _check: st } : {}) });
       } else if (st && st.error) errors.push("KR 의결문 확인 실패: " + st.error);
     }
+  }
+  for (const e of events) {   // 일본 GDP: Nasdaq 실제치가 비면 뉴스에서(발표 10분 뒤부터, 사흘 안)
+    if (e.cc !== "JP" || e.k !== "gdp" || e.actual || now < e.t + 10 || now > e.t + 3 * 1440) continue;
+    const ds = kstDate(e.t);
+    const g = await lookup(ctx, `jpgdp-v1-${ds}`, fresh, e.t, () => jpGdpFromNews(ds, budget));
+    if (g && fresh) e._check = g;
+    if (g && g.v != null) { e.actual = g.v + "%"; e.asrc = `언론 보도 ${g.n}건`; }
+    else if (g && g.error) errors.push("日 GDP 실제치 확인 실패: " + g.error);
   }
   for (let i = events.length - 1; i >= 0; i--) if (events[i].t < from || events[i].t > to) events.splice(i, 1);
   events.sort((a, b) => a.t - b.t);
