@@ -44,16 +44,22 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           PYTHONIOENCODING: utf-8
+        # 12/10: 12/9 실행이 대신증권 12/7 전망표를 찾고도 usd.json 쓰기가 거부돼 조용히 '변동 없음'으로 끝났다.
+        # CLI 경고대로 Write(…) 규칙은 빼고 Edit(./경로) 규칙만 쓴다(Edit 규칙이 파일 쓰기 도구 전부에 적용). 허용 파일은 그대로 두 개.
+        # 결과는 JSON 으로 받아, 두 파일 쓰기가 거부된 적이 있으면 실행을 실패로 표시한다(놓친 자료가 묻히지 않게).
         run: |
           claude -p "$(cat .github/research/PROMPT.md)" \
-            --allowedTools "WebSearch,WebFetch,Read,Glob,Grep,Edit(forecast/usd.json),Edit(research_summary.md),Write(research_summary.md),Bash(python scripts/forecast_build.py),Bash(python scripts/forecast_check.py)" \
-            --max-turns 200 > research_log.txt || { tail -50 research_log.txt; exit 1; }
+            --allowedTools "WebSearch,WebFetch,Read,Glob,Grep,Edit(./forecast/usd.json),Edit(./research_summary.md),Bash(python scripts/forecast_build.py),Bash(python scripts/forecast_check.py)" \
+            --output-format json --max-turns 200 > research_out.json || { tail -c 4000 research_out.json; exit 1; }
+          jq -r '.result // "결과 없음"' research_out.json > research_log.txt
           tail -30 research_log.txt
+          denied=$(jq -r '[.permission_denials[]? | (.tool_input.file_path // "") | select(test("usd\\.json|research_summary"))] | join(", ")' research_out.json)
+          if [ -n "$denied" ]; then echo "::error::리서치 파일 쓰기가 거부됨: $denied"; exit 1; fi
 
       - name: 고친 파일 검사(정해진 파일만)
         run: |
           git status --porcelain
-          bad=$(git status --porcelain | awk '{print $2}' | grep -vxE 'forecast/usd.json|docs/index.html|research_summary.md|research_log.txt' || true)
+          bad=$(git status --porcelain | awk '{print $2}' | grep -vxE 'forecast/usd.json|docs/index.html|research_summary.md|research_log.txt|research_out.json' || true)
           if [ -n "$bad" ]; then echo "허용되지 않은 파일 변경: $bad"; exit 1; fi
           # AI 해킹 대비(12/07): 읽은 웹 페이지의 숨은 지시로 스크립트·이상한 링크·엉뚱한 숫자가 들어왔으면 여기서 멈춘다
           PYTHONIOENCODING=utf-8 python scripts/forecast_guard.py
