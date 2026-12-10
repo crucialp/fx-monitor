@@ -29,10 +29,17 @@
   <!-- 시세 -->
   <section data-tab="home" aria-labelledby="hHome">
     <h1 class="sr" id="hHome">시세</h1>
-    <div class="brief card" id="brief" hidden>
-      <div class="brief-h"><span class="tag">오늘의 브리핑</span><span class="muted small" id="briefTime"></span></div>
+    <div class="brief card" id="brief" hidden aria-live="polite">
+      <!-- 머리줄 전체가 버튼: 접힌 채 시작, 누르면 PC 화면처럼 달러/원 설명·요인·기사가 펼쳐짐 -->
+      <div class="brief-h" id="briefH" role="button" tabindex="0" aria-expanded="false" aria-controls="briefBody"><span class="tag">오늘의 브리핑</span><span class="muted small brief-time" id="briefTime"></span><span class="brief-tog" aria-hidden="true"></span></div>
       <b class="brief-t" id="briefT"></b>
-      <ul id="briefL"></ul>
+      <div class="brief-body" id="briefBody" hidden>
+        <ul id="briefL"></ul>
+        <div class="brief-fh" id="briefFH" hidden></div>
+        <ol class="brief-f" id="briefF"></ol>
+        <div class="brief-links" id="briefLinks"></div>
+        <p class="brief-note">정해 둔 규칙으로 만든 자동 요약입니다. 요인은 같은 시간에 움직인 지표로 추정한 것이라 틀릴 수 있고, 투자 권유가 아닙니다. <span id="briefSrc"></span></p>
+      </div>
     </div>
     <div id="cards"></div>
     <div class="card smbs" id="smbs" hidden>

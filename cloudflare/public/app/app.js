@@ -87,11 +87,28 @@
     return getJ("/api/intraday" + (c === "usd" ? "" : "?c=" + c)).then(function (j) { D[c] = j; LT[c] = Date.now(); lastOk = Date.now(); })
       .catch(function () { if (!D[c]) LT[c] = "err"; });
   }
+  // 오늘의 브리핑: PC 와 같은 /api/brief?k=fx. 머리줄(제목)만 보이다가 누르면 달러/원 설명·움직임 요인·기사가 펼쳐진다. 엔·유로 줄은 쓰지 않음(달러/원만)
+  (function () {
+    var h = $("briefH");
+    function tg() { var o = h.getAttribute("aria-expanded") !== "true"; h.setAttribute("aria-expanded", String(o)); $("briefBody").hidden = !o; }
+    h.addEventListener("click", function (e) { if (e.target.closest("a")) return; tg(); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tg(); } });
+  })();
   function loadBrief() {
     return getJ("/api/brief?k=fx").then(function (b) {
       if (!b || !b.title) return;
       $("briefT").textContent = b.title; $("briefTime").textContent = b.asof ? b.asof + " 기준" : "";
-      $("briefL").innerHTML = (b.lines || []).slice(0, 3).map(function (x) { return "<li>" + esc(x.text) + "</li>"; }).join("");
+      $("briefL").innerHTML = (b.lines || []).slice(0, 1).map(function (x) { return "<li>" + esc(x.text) + "</li>"; }).join("");   // 첫 줄 = 달러/원
+      var fs = b.factors || [];
+      $("briefFH").hidden = !fs.length; $("briefFH").textContent = b.factorHead || "";
+      $("briefF").innerHTML = fs.map(function (x) {
+        var q = x.q && /^https?:\/\//.test(x.u) ? ' <a class="q" lang="en" href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.q) + '</a><span class="s">' + esc(x.src || "") + "</span>" : "";
+        return "<li>" + esc(x.text) + q + '<span class="side ' + (x.side === "up" ? "up" : "down") + '">' + (x.side === "up" ? "(상승 요인)" : "(하락 요인)") + "</span></li>";
+      }).join("");
+      $("briefLinks").innerHTML = (b.links || []).filter(function (x) { return /^https?:\/\//.test(x.u); }).map(function (x) {
+        return '<span><a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a><span class="s">' + esc((x.s || "") + " " + (x.at || "")) + "</span></span>";
+      }).join("");
+      $("briefSrc").textContent = b.src ? "자료: " + b.src : "";
       $("brief").hidden = false;
     }).catch(function () {});
   }

@@ -54,6 +54,25 @@ section{display:flex;flex-direction:column;gap:12px}
 .brief-t{display:block;font-size:16px;line-height:1.4}
 .brief ul{margin:6px 0 0;padding-left:18px;color:var(--ink-2);font-size:14px}
 .brief li+li{margin-top:2px}
+.brief-h{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.brief-h:focus-visible{outline:2px solid var(--down);outline-offset:3px;border-radius:4px}
+.brief-time{margin-left:auto}
+.brief-tog{width:24px;height:24px;border-radius:50%;border:1px solid var(--rule-strong);display:inline-grid;place-items:center;flex:none}
+.brief-tog::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.brief-h[aria-expanded="true"] .brief-tog::before{transform:translateY(2px) rotate(-135deg)}
+.brief-body{display:grid;gap:8px;margin-top:8px}
+.brief-body[hidden]{display:none}
+.brief-body ul{margin:0}
+.brief-fh{font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}
+.brief-f{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--ink-2)}
+.brief-f:empty{display:none}
+.brief-f .side{font-size:12.5px;font-weight:600;margin-left:6px;white-space:nowrap}
+.brief-f .side.up{color:var(--up)} .brief-f .side.down{color:var(--down)}
+.brief-f a.q{color:var(--ink-2);font-size:13px;word-break:break-word} .brief-f .s{color:var(--muted);font-size:12px;margin-left:5px}
+.brief-links{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.brief-links:empty{display:none}
+.brief-links a{color:var(--ink-2);word-break:break-word} .brief-links .s{color:var(--muted);font-size:12px;margin-left:4px;white-space:nowrap}
+.brief-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
 
 /* 통화 카드 */
 #cards{display:flex;flex-direction:column;gap:12px}
