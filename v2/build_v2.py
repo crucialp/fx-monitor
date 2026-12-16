@@ -21,7 +21,6 @@ OUT = ROOT / "v2" / "dist"
 sys.path.insert(0, str(ROOT / "scripts"))
 import forecast_build as FB   # 본 사이트 원/달러 전망 생성기(build 함수)
 LIVE = "https://fx-monitor.pages.dev"
-QL = ["4Q26", "1Q27", "2Q27", "3Q27", "4Q27"]
 
 
 def rep(s, a, b, cnt=1):
@@ -141,20 +140,21 @@ def v2_usd(D):
 
 def v2_text(D, info):
     """설문을 뺀 평균으로 ver2 의 제목 요약·카드 꼬리말·해설·국내 표 머리를 만든다(숫자는 생성기 계산값)."""
-    ST, QL, G = info["ST"], info["QL"], info["G"]
+    ST, QL, G, YE = info["ST"], info["QL"], info["G"], info["YE"]
+    Y = "20" + QL[YE][-2:]   # 연말 분기의 해(분기 넘김 뒤에도 따라감)
     w = lambda x: f"{x['mean']:,}" if x else "–"
-    f0, d0, fl, dl = ST["f"][0], ST["d"][0], ST["f"][-1], ST["d"][-1]
+    f0, d0, fl, dl = ST["f"][0], ST["d"][0], ST["f"][YE], ST["d"][YE]
     nf, nd = len(G["f"]), len(G["d"])
     def way(a, b):
         return "하락" if a and b and b["mean"] < a["mean"] else "상승" if a and b and b["mean"] > a["mean"] else "보합"
     wf, wd = way(f0, fl), way(d0, dl)
     MOVE = {"하락": "내려가고(원화 강세)", "상승": "올라가(원화 약세)", "보합": "제자리여서"}
-    tail = ("두 그룹 모두 2027년 말로 갈수록 완만한 원화 강세(환율 하락)를 예상한다." if wf == wd == "하락" else
-            "두 그룹 모두 2027년 말로 갈수록 원화 약세(환율 상승)를 예상한다." if wf == wd == "상승" else
-            f"2027년 말로 갈수록 외국계 평균은 {MOVE[wf]}, 국내 평균은 {MOVE[wd]} 방향이 엇갈린다.")
+    tail = (f"두 그룹 모두 {Y}년 말로 갈수록 완만한 원화 강세(환율 하락)를 예상한다." if wf == wd == "하락" else
+            f"두 그룹 모두 {Y}년 말로 갈수록 원화 약세(환율 상승)를 예상한다." if wf == wd == "상승" else
+            f"{Y}년 말로 갈수록 외국계 평균은 {MOVE[wf]}, 국내 평균은 {MOVE[wd]} 방향이 엇갈린다.")
     D["lede"] = (f"외국계 {nf}곳과 국내 {nd}곳이 직접 공개한 분기별 원/달러 전망(보고서 또는 그 수치를 인용한 보도)을 기관당 하나씩 모아 평균을 냈다. "
-                 f"{QL[0]} 평균은 외국계 {w(f0)}원·국내 {w(d0)}원, {QL[-1]}은 외국계 {w(fl)}원·국내 {w(dl)}원이다. {tail}")
-    D["lastFoot"] = f"{QL[-1]}까지 낸 곳은 외국계 {fl['n'] if fl else 0}곳·국내 {dl['n'] if dl else 0}곳"
+                 f"{QL[0]} 평균은 외국계 {w(f0)}원·국내 {w(d0)}원, {QL[YE]}은 외국계 {w(fl)}원·국내 {w(dl)}원이다. {tail}")
+    D["lastFoot"] = f"{QL[YE]}까지 낸 곳은 외국계 {fl['n'] if fl else 0}곳·국내 {dl['n'] if dl else 0}곳"
     BN = {"eop": "분기말", "avg": "분기평균", "": "미표기"}
     by = {}
     for g in ("f", "d"):
@@ -164,7 +164,7 @@ def v2_text(D, info):
     D["notes"] = [f"<b>국내 평균은 기관 자체 보고서 기준이다.</b> {'·'.join(r['n'] for r in G['d'])}이 직접 낸 보고서(또는 그 수치를 인용한 보도)의 분기 경로다. 같은 기관이 여러 번 냈으면 가장 최근 것을 쓴다."] + D["notes"]
     D["method"] = [f"<b>기준이 섞여 있다.</b> {basis}." if t.startswith("<b>기준이 섞여") else t for t in D["method"]]
     q1 = ST["d"][1] if len(ST["d"]) > 1 else None
-    D["domestic"]["head"] = (f"국내 증권사·은행 {nd}곳이 직접 낸 2027 전망의 분기 경로다. 평균은 {QL[0]} {w(d0)}원에서 {QL[-1]} {w(dl)}원으로 간다."
+    D["domestic"]["head"] = (f"국내 증권사·은행 {nd}곳이 직접 낸 {Y} 전망의 분기 경로다. 평균은 {QL[0]} {w(d0)}원에서 {QL[YE]} {w(dl)}원으로 간다."
                              + (f" {QL[1]}은 {q1['lo']:,}~{q1['hi']:,}원 사이다." if q1 else ""))
 
 

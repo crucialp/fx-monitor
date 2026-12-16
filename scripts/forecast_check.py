@@ -3,7 +3,7 @@
 전망 숫자는 페이지 여러 곳에 들어가 있다. 이 스크립트는 다음이 서로 맞는지 확인하고, 올바른 평균값을 출력한다.
   1) JS 의 INST 객체 (2페이지 차트·툴팁이 쓰는 원본)
   2) 3페이지 외국계·국내 마스터 테이블의 분기 수치
-  3) 2페이지 분기별 평균 표, 상단 카드(4Q26·4Q27), 블룸버그 비교표의 '이 자료의 기관 평균' 행
+  3) 2페이지 분기별 평균 표, 상단 카드(첫 분기·연말 분기), 블룸버그 비교표의 '이 자료의 기관 평균' 행
 
 사용: python scripts/forecast_check.py      (불일치가 있으면 종료 코드 1)
 """
@@ -82,14 +82,17 @@ for row in re.findall(r'<tr><td class="q">(.*?)</td>(.*?)</tr>', avg, re.S):
     i = Q.index(q)
     for g, off in (("f", 0), ("d", 4)):
         st = stats[g][i]
-        want = [f"{st['mean']:,}", f"{st['med']:,}", f"{st['lo']:,}~{st['hi']:,}", str(st["n"])] if st else ["–"] * 4
+        want = [f"{st['mean']:,}", f"{st['med']:,}", f"{st['lo']:,}~{st['hi']:,}", str(st["n"])] if st else ["–", "–", "–", "0"]
         got = [c.strip() for c in cells[off:off + 4]]
         if got != want:
             problems.append(f"[평균 표] {q} {'외국계' if g == 'f' else '국내'} 표 {got} != 계산 {want}")
 
-# 상단 카드 (4Q26, 4Q27)
-for label, i in (("2026년 4분기 평균 전망", 0), ("2027년 4분기 평균 전망", len(Q) - 1)):
+# 상단 카드 (첫 분기, 연말 분기 = 목록의 마지막 4분기)
+YE = max((i for i, q in enumerate(Q) if q.startswith("4Q")), default=len(Q) - 1)
+for i in sorted({0, YE}):
+    label = f"20{Q[i][-2:]}년 {Q[i][0]}분기 평균 전망"
     if label not in s:
+        problems.append(f"[상단 카드] '{label}' 카드가 없음")
         continue
     blk = s[s.index(label):]
     blk = blk[:blk.index('<span class="foot"')]
@@ -101,7 +104,7 @@ for label, i in (("2026년 4분기 평균 전망", 0), ("2027년 4분기 평균 
 
 # 블룸버그 비교표의 '이 자료의 기관 평균' 행
 for row, g in zip(re.findall(r'<tr class="ours">(.*?)</tr>', s, re.S), ("f", "d")):
-    vals = [num(c) for c in re.findall(r'<td class="n">(.*?)</td>', row, re.S)][:len(Q)]
+    vals = [num(c) for c in re.findall(r'<td class="n(?: empty)?">(.*?)</td>', row, re.S)][:len(Q)]
     want = [st["mean"] if st else None for st in stats[g]]
     if vals != want:
         problems.append(f"[블룸버그 비교표] {'외국계' if g == 'f' else '국내'} 평균 행 {vals} != 계산 {want}")

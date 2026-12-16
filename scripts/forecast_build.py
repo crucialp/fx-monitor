@@ -31,6 +31,9 @@ def build(s, D, log=print):
     Q = re.search(r"var QL=\[(.*?)\]", s)
     QL = json.loads("[" + Q.group(1) + "]") if Q else ["4Q26", "1Q27", "2Q27", "3Q27", "4Q27"]
     NQ = len(QL)
+    # 연말 분기 = 목록의 마지막 4분기(분기 넘김 뒤에도 '그해 말' 카드·문구가 따라감, 2026-12-16)
+    YE = max((i for i, q in enumerate(QL) if q.startswith("4Q")), default=NQ - 1)
+    YEAR = "20" + QL[YE][-2:]
     asof = dt.date.fromisoformat(D["asof"])
     cut = asof - dt.timedelta(days=WINDOW)
     esc = lambda x: html.escape(str(x), quote=True)
@@ -115,7 +118,7 @@ def build(s, D, log=print):
     # ---- 2페이지 머리
     nf, nd = len(G["f"]), len(G["d"])
     p2intro = f'''    <div class="p2intro">
-      <div class="pagehead" style="padding-top:0"><h2>원/달러 분기 전망 2027</h2><span class="muted small">전망 작성 기준일 {D["asof"]}</span></div>
+      <div class="pagehead" style="padding-top:0"><h2>원/달러 분기 전망 {YEAR}</h2><span class="muted small">전망 작성 기준일 {D["asof"]}</span></div>
       <p class="lede">{D["lede"]}</p>
       <div class="meta">
         <span>단위: 원/달러 (1달러당 원)</span>
@@ -133,9 +136,9 @@ def build(s, D, log=print):
       </div>'''
 
 
-    last = NQ - 1
+    last = YE
     stats = f'''    <div class="stat">
-      <span class="label">2026년 4분기 평균 전망</span>
+      <span class="label">20{QL[0][-2:]}년 {QL[0][0]}분기 평균 전망</span>
 {pair(0)}
       <span class="foot" id="gap4q"></span>
     </div>
@@ -443,7 +446,7 @@ def build(s, D, log=print):
     log(f"기준일 {D['asof']} · 평균 대상 {cut} 이후 · 외국계 {nf}곳 · 국내 {nd}곳 · 기간 지나 빠짐 {len(stale)}곳")
     for g in ("f", "d"):
         log(g, " | ".join(f"{q} {won(x['mean'])} N{x['n']}" if x else f"{q} –" for q, x in zip(QL, ST[g])))
-    return s, {"G": G, "ST": ST, "QL": QL, "cut": cut, "stale": stale}
+    return s, {"G": G, "ST": ST, "QL": QL, "YE": YE, "cut": cut, "stale": stale}
 
 
 if __name__ == "__main__":

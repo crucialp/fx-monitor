@@ -44,11 +44,23 @@ jobs:
           ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
         run: python scripts/fetch_ecos_usdkrw.py ${{ github.event_name == 'schedule' && '--auto' || '' }} ${{ inputs.full && '--full' || '' }}
 
+      - name: 분기 넘김 (새 분기 첫날 원/달러·엔·유로 전망 분기 열 이동)
+        continue-on-error: true
+        run: |
+          rc=0; python scripts/quarter_roll.py || rc=$?
+          if [ $rc -eq 10 ]; then
+            if python scripts/forecast_build.py && python scripts/forecast_check.py && python scripts/forecast_guard.py; then
+              echo "::notice::분기 넘김 완료. ver2 는 build_v2 → wrangler 배포가 따로 필요"
+            else
+              echo "::error::분기 넘김 뒤 검사 실패, 되돌림"; git checkout -- forecast docs/index.html; exit 1
+            fi
+          elif [ $rc -ne 0 ]; then exit $rc; fi
+
       - name: 데이터 커밋
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add docs/usdkrw_smbs.json $(ls docs/majors_ecos.json 2>/dev/null)
+          git add docs/usdkrw_smbs.json $(ls docs/majors_ecos.json 2>/dev/null) forecast/usd.json docs/index.html
           if git diff --cached --quiet; then
             echo "변경 없음"
           else

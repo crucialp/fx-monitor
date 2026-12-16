@@ -30,7 +30,8 @@
    - 새로 낸 기관은 `inst` 에 넣고, 같은 기관의 옛 행은 `excluded` 로 옮긴다. 기존 행의 형식을 그대로 따른다.
    - 연합인포맥스 설문 행·자료에는 `"svy": true`. 설문 때문에 평균에서 뺀 같은 기관의 자체 보고서 경로는 `own` 에(기존 형식대로).
    - `asof` 를 오늘 한국 날짜로. 문장(lede·notes·now·method·next 등)은 빌드가 찍는 평균을 보고 맞게 고친다.
-   - 분기가 끝나 첫 분기가 지나간 경우(분기 열 이동)는 하지 말고 요약에 "분기 이동 필요"라고만 적는다.
+   - 분기 열 이동은 매일 데이터 수집(scripts/quarter_roll.py)이 새 분기 첫날 자동으로 한다. 직접 옮기지 않는다.
+     `forecast/usd.json` 에 `roll` 항목이 있으면 분기가 막 넘어간 것이다. `roll.text` 에 적힌 usd.json 문장(lede·notes·head·foot·method·next 등)에서 지난 분기(`roll.gone`) 이야기를 빌드가 찍은 새 평균에 맞춰 고친다. 견해(views)는 기관이 낸 경로를 옮겨 적은 것이라 그대로 둬도 된다. 고친 경로는 `roll.text` 에서 지운다. `FX2(...)` 로 시작하는 항목은 이 실행에서 고칠 수 없으니 남겨 둔다. 남은 게 FX2 항목뿐이면 `roll` 은 그대로 둔다(관리자가 처리). 요약에 "분기 넘김 문장 정리"로 적는다.
 5. `python scripts/forecast_build.py` → `python scripts/forecast_check.py` 가 "모든 수치 일치"가 될 때까지.
 6. `research_summary.md` 를 한국어로 쓴다(관리자가 승인 전에 읽는 글):
    - 첫 줄: 한 줄 결론(예: "국내 4Q27 평균 1,324 → 1,318, 새 기관 3곳")

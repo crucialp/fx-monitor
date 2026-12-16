@@ -815,7 +815,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
           <span>~</span>
           <input type="date" id="d1" aria-label="종료일">
         </div>
-        <label class="chk" for="fc"><input type="checkbox" id="fc" checked>2027년 말 전망까지 보기</label>
+        <label class="chk" for="fc"><input type="checkbox" id="fc" checked><span id="fc-lab">2027년 말 전망까지 보기</span></label>
         <label class="chk" for="inst" id="instLab"><input type="checkbox" id="inst">개별 기관 전망 점</label>
       </div>
       <div class="sumrow" id="sumrow" aria-live="polite"></div>
@@ -1352,7 +1352,8 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
   /* ---------- 날짜·숫자 도우미 ---------- */
   function dn(s){return Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5}
   function ds(n){return new Date(n*864e5).toISOString().slice(0,10)}
-  var QT=QD.map(dn), FC_END=dn("2027-12-31");
+  var QT=QD.map(dn), FC_END=dn(QD[QD.length-1]);
+  (function(){var q=QL[QL.length-1],e=document.getElementById("fc-lab");if(e)e.textContent="20"+q.slice(2)+"년 "+(q.charAt(0)==="4"?"말":q.charAt(0)+"분기")+" 전망까지 보기"})();
   var WD="일월화수목금토";
   function wd(n){return WD[new Date(n*864e5).getUTCDay()]}
   function f1(x){return x.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1})}
@@ -1394,7 +1395,7 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
     buttons.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.p===S.preset))});
     fcBox.checked=S.fc; instBox.checked=S.inst;
     instBox.disabled=!S.fc; $("instLab").classList.toggle("off",!S.fc);
-    if(R.d.length){d0.min=d1.min=R.d[0]; d0.max=d1.max="2027-12-31"}
+    if(R.d.length){d0.min=d1.min=R.d[0]; d0.max=d1.max=QD[QD.length-1]}
     d0.value=ds(S.s); d1.value=ds(S.e);
   }
   buttons.forEach(function(b){b.addEventListener("click",function(){
@@ -1784,20 +1785,22 @@ html.term .themeseg button[aria-pressed="true"]{background:var(--hd-ink);color:v
     for(i=0;i<n;i++)if(R.d[i].slice(0,4)===yr){if(mx<0||R.v[i]>R.v[mx])mx=i;if(mn<0||R.v[i]<R.v[mn])mn=i}
     var SF=QL.map(function(_,q){return qstat2(I.f,q)}), SD=QL.map(function(_,q){return qstat2(I.d,q)});
     var hasD=SD.some(Boolean), nf=Object.keys(I.f).length, nd=Object.keys(I.d).length;
-    var li=4; while(li>0&&!SF[li])li--;
+    var li=QL.length-1; while(li>0&&!SF[li])li--;
+    var YE=QL.length-1; while(YE>0&&QL[YE].charAt(0)!=="4")YE--;  // 연말 분기(분기 넘김 뒤에도 따라감)
+    var qn=function(q){return "20"+QL[q].slice(2)+"년 "+QL[q].charAt(0)+"분기 평균 전망"};
     function pair(q){
       return '<div class="pair"><span class="k"><span class="sw f"></span>외국계 ('+(SF[q]?SF[q].n:0)+'곳)</span><span class="v">'+(SF[q]?CF.ff(SF[q].mean):"–")+'</span>'
         +(hasD?'<span class="k"><span class="sw d"></span>국내 ('+(SD[q]?SD[q].n:0)+'곳)</span><span class="v">'+(SD[q]?CF.ff(SD[q].mean):"–")+'</span>':'')+'</div>';
     }
     var gap=function(q){return (SF[q]?'최근 값보다 외국계 '+sg(SF[q].mean-Lv,CF.dd)+CF.u:'')+(SD[q]?' · 국내 '+sg(SD[q].mean-Lv,CF.dd)+CF.u:'')};
-    var top='<div class="p2intro"><div class="pagehead" style="padding-top:0"><h2>'+esc(X.title)+' 분기 전망 2027</h2><span class="muted small">전망 작성 기준일 '+esc(X.asof)+'</span></div>'
+    var top='<div class="p2intro"><div class="pagehead" style="padding-top:0"><h2>'+esc(X.title)+' 분기 전망 20'+QL[YE].slice(2)+'</h2><span class="muted small">전망 작성 기준일 '+esc(X.asof)+'</span></div>'
       +'<p class="lede">공개 출처에서 분기별 수치를 확인한 외국계 '+nf+'곳'+(nd?'과 국내 '+nd+'곳':'')+'의 '+esc(X.title)+' 전망을 기관당 하나씩 모아 평균을 냈다. '
       +(SF[li]?QL[li]+' 외국계 평균은 '+CF.ff(SF[li].mean)+(/[036]$/.test(CF.ff(SF[li].mean))?'으로':'로')+' 최근('+Ld+', '+CF.fa(Lv)+')보다 '+DIRF[c](SF[li].mean-Lv)+' 쪽이다. ':'')+(X.lede||'')+'</p>'
       +'<div class="meta"><span>단위: '+esc(X.unit)+'</span><span>'+(X.srcMeta?esc(X.srcMeta):'환율 기준: 한국은행 ECOS 731Y002 주요국 통화의 대미달러 환율')+'</span><span>평균 대상: '+esc(X.since)+' 이후 발표된 분기별 수치</span></div></div>'
       +'<div class="stats"><div class="stat"><span class="label">'+esc(X.title)+' · '+Ld+'</span><span class="big">'+CF.fa(Lv)+'</span>'
       +'<span class="foot">'+(n>1?'전일 대비 '+sg(Lv-R.v[n-2],CF.ad)+' · ':'')+'올해 고점 '+CF.fa(R.v[mx])+'('+R.d[mx].slice(5)+') · 저점 '+CF.fa(R.v[mn])+'('+R.d[mn].slice(5)+') (<a href="'+esc(X.srcLink?X.srcLink[1]:"https://ecos.bok.or.kr/")+'" target="_blank" rel="noopener">'+esc(X.srcLink?X.srcLink[0]:"한국은행 ECOS")+'</a>)</span></div>'
-      +'<div class="stat"><span class="label">2026년 4분기 평균 전망</span>'+pair(0)+'<span class="foot">'+gap(0)+'</span></div>'
-      +'<div class="stat"><span class="label">2027년 4분기 평균 전망</span>'+pair(4)+'<span class="foot">'+gap(4)+'</span></div></div>';
+      +'<div class="stat"><span class="label">'+qn(0)+'</span>'+pair(0)+'<span class="foot">'+gap(0)+'</span></div>'
+      +'<div class="stat"><span class="label">'+qn(YE)+'</span>'+pair(YE)+'<span class="foot">'+gap(YE)+'</span></div></div>';
     $("fx2top").innerHTML=top;
 
     var QH=QL.map(function(q){return '<th class="n">'+q+'</th>'}).join("");
