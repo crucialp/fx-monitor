@@ -117,10 +117,10 @@ def build(s, D, log=print):
 
     # ---- 2페이지 머리
     nf, nd = len(G["f"]), len(G["d"])
+    LEDE = f'      <p class="lede">{D["lede"]}</p>\n' if D.get("lede") else ""   # 12/17 사용자: 요약 문단 삭제(비우면 안 그림)
     p2intro = f'''    <div class="p2intro">
       <div class="pagehead" style="padding-top:0"><h2>원/달러 분기 전망 {YEAR}</h2><span class="muted small">전망 작성 기준일 {D["asof"]}</span></div>
-      <p class="lede">{D["lede"]}</p>
-      <div class="meta">
+{LEDE}      <div class="meta">
         <span>단위: 원/달러 (1달러당 원)</span>
         <span>환율 기준: 서울외국환중개 매매기준율</span>
         <span>평균 대상: {cut.isoformat()} 이후 발표된 분기별 수치</span>
@@ -161,7 +161,7 @@ def build(s, D, log=print):
     avg = f'''  <section id="avg">
     <div class="head">
       <h2>분기별 평균 전망치</h2>
-      <p class="muted small">단순평균은 1원 단위 반올림. 기관당 가장 최근 분기 경로 한 세트만 사용(기준일에서 {WINDOW}일 이내 발표분). 기관 목록은 고정이 아니라 새 전망이 나오면 바뀐다. 블룸버그 등 집계치는 중복 집계를 피하려고 넣지 않았다.</p>
+      <p class="muted small">단순평균은 1원 단위 반올림. 기관당 가장 최근 분기 경로 한 세트만 사용(기준일에서 {WINDOW}일 이내 발표분). 기관 목록은 고정이 아니라 새 전망이 나오면 바뀐다. IB 평균 같은 집계치는 중복 집계를 피하려고 넣지 않았다.</p>
       <div class="seg dlbar" role="group" aria-label="전망 표 저장"><button type="button" data-fcdl="csv">표 저장(CSV)</button><button type="button" data-fcdl="xlsx">표 저장(엑셀)</button></div>
     </div>
 
@@ -227,7 +227,7 @@ def build(s, D, log=print):
                 + "".join(agg_row(a) + "\n" for a in ind)) if ind else ""
     consensus = f'''  <section id="consensus">
     <div class="head">
-      <h2>블룸버그 컨센서스 비교</h2>
+      <h2>집계·기관 비교</h2>
       <p class="muted small">{D.get("aggHead", "집계치는 개별 기관 응답을 이미 포함하므로 기관 평균에 넣지 않았다.")}</p>
     </div>
 

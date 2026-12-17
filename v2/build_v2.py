@@ -133,7 +133,7 @@ def v2_usd(D):
     D["next"] = [t for t in D["next"] if no_svy(t)]
     D["notes"] = [t for t in D["notes"] if no_svy(t) and "국내" not in t]   # 국내 평균 숫자를 말하는 해설은 v2_text 가 새로
     D["method"] = [t.replace("견해 표·기타 집계에만", "견해 표에만") for t in D["method"] if no_svy(t) or t.startswith("<b>기준이 섞여")]   # 기준 줄은 v2_text 가 다시 씀
-    D["method"] = ["<b>집계치 분리.</b> 블룸버그 컨센서스는 공개 보고서가 인용한 값을 비교용으로만 싣고 평균에는 넣지 않는다." if t.startswith("<b>집계치 분리") else t for t in D["method"]]
+    D["method"] = ["<b>집계치 분리.</b> 이데일리 IB 집계 같은 집계치는 개별 응답을 이미 포함하므로 비교용으로만 싣고 평균에는 넣지 않는다." if t.startswith("<b>집계치 분리") else t for t in D["method"]]
     D["_svy_urls"] = sorted(svy_urls)
     return D
 
@@ -152,7 +152,8 @@ def v2_text(D, info):
     tail = (f"두 그룹 모두 {Y}년 말로 갈수록 완만한 원화 강세(환율 하락)를 예상한다." if wf == wd == "하락" else
             f"두 그룹 모두 {Y}년 말로 갈수록 원화 약세(환율 상승)를 예상한다." if wf == wd == "상승" else
             f"{Y}년 말로 갈수록 외국계 평균은 {MOVE[wf]}, 국내 평균은 {MOVE[wd]} 방향이 엇갈린다.")
-    D["lede"] = (f"외국계 {nf}곳과 국내 {nd}곳이 직접 공개한 분기별 원/달러 전망(보고서 또는 그 수치를 인용한 보도)을 기관당 하나씩 모아 평균을 냈다. "
+    D["lede"] = ""   # 12/17 사용자: 2페이지 요약 문단 삭제(본 사이트와 같이)
+    _old_lede = (f"외국계 {nf}곳과 국내 {nd}곳이 직접 공개한 분기별 원/달러 전망(보고서 또는 그 수치를 인용한 보도)을 기관당 하나씩 모아 평균을 냈다. "
                  f"{QL[0]} 평균은 외국계 {w(f0)}원·국내 {w(d0)}원, {QL[YE]}은 외국계 {w(fl)}원·국내 {w(dl)}원이다. {tail}")
     D["lastFoot"] = f"{QL[YE]}까지 낸 곳은 외국계 {fl['n'] if fl else 0}곳·국내 {dl['n'] if dl else 0}곳"
     BN = {"eop": "분기말", "avg": "분기평균", "": "미표기"}
